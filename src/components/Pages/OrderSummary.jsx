@@ -60,12 +60,14 @@ export default function OrderSummary({ pageParams }) {
               <p>{item.description}</p>
               <p>Quantity: {item.quantity}</p>
               <p>Price: ₹{item.price}</p>
+              
             </div>
+            
           </div>
         ))}
       </div>
-
-      <h3>Total Amount Paid: ₹{total}</h3>
+      <h3>Total Amount : ₹{total}</h3>
+      
     </div>
   );
 }

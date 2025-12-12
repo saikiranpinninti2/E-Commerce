@@ -24,8 +24,12 @@ import DeliveryDashboard from "./components/Pages/DeliveryDashboard";
 
 export default function App() {
   const storedUser = JSON.parse(localStorage.getItem("user"));
+  const username = storedUser?.username ;
+
+
+
   const role = storedUser?.role || localStorage.getItem("role");
-  const username = storedUser?.username;
+  
 
   const [isLoggedIn, setIsLoggedIn] = useState(
     localStorage.getItem("isLoggedIn") === "true"
@@ -113,7 +117,7 @@ export default function App() {
 
       {page === "cart" && <Cart onNavigate={handleNavigate} setCartCount={setCartCount} />}
       {page === "wishlist" && <Wishlist onNavigate={handleNavigate} setCartCount={setCartCount} />}
-      {page === "checkout" && <Checkout onNavigate={handleNavigate} />}
+      {page === "checkout" && <Checkout onNavigate={handleNavigate} setCartCount={setCartCount} />}
       {page === "orderSummary" && <OrderSummary pageParams={pageProps} />}
       {page === "orders" && <OrdersList onNavigate={handleNavigate} />}
       {page === "address" && <Address onNavigate={handleNavigate} />}
@@ -125,9 +129,10 @@ export default function App() {
         <DeliveryHome onNavigate={handleNavigate} />
       )}
 
-      {page === "delivery" && role === "delivery" && (
-        <DeliveryDashboard onNavigate={handleNavigate} />
+     {page === "delivery" && role === "delivery" && (
+        <DeliveryDashboard pageProps={pageProps} onNavigate={handleNavigate} />
       )}
+
 
       {/* ADMIN */}
       {page === "adminManageUsers" && role === "admin" && <AdminManageUsers />}

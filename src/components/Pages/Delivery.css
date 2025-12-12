@@ -10,15 +10,18 @@
   margin-bottom: 40px;
 }
 .delivery-card {
-  background: #1e293b;
+  background: #111827;
   color: white;
   border-radius: 10px;
   padding: 30px 70px;
   margin-bottom: 30px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
+.delivery-card:hover {
+  background: #1a2438;
+}
 
-.delivery-card button {
+.status-btn {
   margin-top: 10px;
   padding: 8px 16px;
   border: none;
@@ -34,4 +37,19 @@
   color: #adadad;
   border-radius: 10px;
   margin-top: 20px;
+}
+
+.orderview{
+  float:right;
+  background: transparent;
+  text-decoration: underline;
+  border: none;
+  color:white;
+  cursor: pointer;
+  font-size: large;
+}
+
+.orderview:hover{
+  text-decoration: underline;
+  color: yellow;
 }

@@ -1,48 +1,39 @@
 import React, { useState, useEffect } from "react";
 import "./Navbar.css";
 
-const Navbar = ({
-  isLoggedIn,
-  username,
+const Navbar = ({isLoggedIn,
   onNavigate,
   onLogout,
   currentPage,
-  cartCount, 
+  cartCount,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
 
   const storedUser = localStorage.getItem("user");
-  const stored = storedUser ? JSON.parse(storedUser) : null;
-  const role = stored ? stored.role : localStorage.getItem("role");
-
-  const [searchValue, setSearchValue] = useState("");
+  const user = storedUser ? JSON.parse(storedUser) : null;
+  const role = user?.role || localStorage.getItem("role");
 
   const [parentCategories, setParentCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [hoverParent, setHoverParent] = useState("");
   const [activeParent, setActiveParent] = useState("");
 
-  // Load Parent categories initially
-useEffect(() => {
-  fetchParentCategories();
-}, []);
+  /* FETCH PARENT CATEGORIES */
+  useEffect(() => {
+    fetchParentCategories();
+  }, []);
 
-// Sync active category with page
-useEffect(() => {
-  if (currentPage !== "home") {
-    setActiveParent("");
-    return;
-  }
+  /* SYNC ACTIVE CATEGORY FROM PAGE */
+  useEffect(() => {
+    if (currentPage !== "home") {
+      setActiveParent("");
+      return;
+    }
+    const saved = localStorage.getItem("activeParent");
+    setActiveParent(saved || "home");
+  }, [currentPage]);
 
-  const saved = localStorage.getItem("activeParent");
-  setActiveParent(saved || "home");
-
-}, [currentPage]);
-
-
-
-
-  // Fetch parent categories
   const fetchParentCategories = async () => {
     try {
       const res = await fetch("http://localhost:5000/api/parent-categories");
@@ -55,7 +46,6 @@ useEffect(() => {
     }
   };
 
-  // Fetch subcategories
   const fetchSubCategories = async (parent) => {
     setHoverParent(parent);
     try {
@@ -71,7 +61,7 @@ useEffect(() => {
     }
   };
 
-  // Navigate to home with selected parent category
+  /* USER CATEGORY NAVIGATION */
   const navigateToHomeWithParent = (parentValue) => {
     localStorage.setItem("activeParent", parentValue);
     setActiveParent(parentValue);
@@ -91,10 +81,10 @@ useEffect(() => {
       <div className="nav-container">
 
         {/* LOGO */}
-        <h1 className="logo"> BuyKart </h1>
+        <h1 className="logo">BuyKart</h1>
 
-        {/* SEARCH BOX */}
-        {isLoggedIn && (
+        {/* SEARCH BOX (only for user) */}
+        {isLoggedIn && role !== "delivery" && (
           <div className="search-box">
             <input
               type="text"
@@ -118,11 +108,14 @@ useEffect(() => {
             {/* USER NAVIGATION */}
             {isLoggedIn && role === "user" && (
               <>
-                {/* CART BUTTON */}
-                <button className="cart-btn" onClick={() => onNavigate("cart")}>
+                <button
+                  className={`cart-btn ${
+                    currentPage === "cart" ? "active-nav" : ""
+                  }`}
+                  onClick={() => onNavigate("cart")}
+                >
                   <div className="cart-icon-wrapper">
                     🛒 Cart
-
                     {cartCount > 0 && (
                       <span className="cart-badge">{cartCount}</span>
                     )}
@@ -130,42 +123,55 @@ useEffect(() => {
                 </button>
               </>
             )}
-         
-           {/*Delivery Agent Navigation*/}
 
-           {isLoggedIn && role === "delivery" && (
-            <>
-            <button className="mini-btn"
-            onClick={() => onNavigate("deliveryHome")}
-            >
-              Home
-              </button>
-              
-              <button className="mini-btn" onClick={() => onNavigate("delivery")}>
-                Delivery Panel
-              </button>
-           
-              
-              </>
-              
-           )}
-            {/* ADMIN NAVIGATION */}
-            {isLoggedIn && role === "admin"&& (
+            {/* DELIVERY NAVIGATION */}
+            {isLoggedIn && role === "delivery" && (
               <>
                 <button
-                  className="mini-btn"
-                  onClick={() => onNavigate("adminhome")}
+                  className={`mini-btn ${
+                    currentPage === "deliveryHome" ? "active-nav" : ""
+                  }`}
+                  onClick={() => onNavigate("deliveryHome")}
                 >
                   Home
                 </button>
+
                 <button
-                  className="mini-btn"
+                  className={`mini-btn ${
+                    currentPage === "delivery" ? "active-nav" : ""
+                  }`}
+                  onClick={() => onNavigate("delivery")}
+                >
+                  Delivery Panel
+                </button>
+              </>
+            )}
+
+            {/* ADMIN NAVIGATION */}
+            {isLoggedIn && role === "admin" && (
+              <>
+                <button
+                  className={`mini-btn ${
+                    currentPage === "adminHome" ? "active-nav" : ""
+                  }`}
+                  onClick={() => onNavigate("adminHome")}
+                >
+                  Home
+                </button>
+
+                <button
+                  className={`mini-btn ${
+                    currentPage === "adminManageUsers" ? "active-nav" : ""
+                  }`}
                   onClick={() => onNavigate("adminManageUsers")}
                 >
                   Manage Role
                 </button>
+
                 <button
-                  className="mini-btn"
+                  className={`mini-btn ${
+                    currentPage === "addProduct" ? "active-nav" : ""
+                  }`}
                   onClick={() => onNavigate("addProduct")}
                 >
                   Add Product
@@ -179,28 +185,21 @@ useEffect(() => {
                 className="login-btn"
                 onClick={() => setMenuOpen(!menuOpen)}
               >
-                👤 {isLoggedIn ? username : "Login"}
+                👤 {isLoggedIn ? (user?.username ) : "Login"}
               </div>
 
               <div className="dropdown-menu">
                 {!isLoggedIn ? (
                   <>
-                    <div
-                      className="signup-link"
-                      onClick={() => onNavigate("signup")}
-                    >
+                    <div className="signup-link" onClick={() => onNavigate("signup")}>
                       Sign Up
                     </div>
-                    <div
-                      className="signup-link"
-                      onClick={() => onNavigate("login")}
-                    >
+                    <div className="signup-link" onClick={() => onNavigate("login")}>
                       Login
                     </div>
                   </>
                 ) : (
                   <>
-                  
                     <div
                       className="dropdown-item"
                       onClick={() => onNavigate("profile")}
@@ -208,30 +207,19 @@ useEffect(() => {
                       My Profile
                     </div>
 
-                  {role === "user" && (
-                    <>
-                    <div
-                      className="dropdown-item"
-                      onClick={() => onNavigate("orders")}
-                    >
-                      Orders
-                    </div>
-
-                    <div
-                      className="dropdown-item"
-                      onClick={() => onNavigate("wishlist")}
-                    >
-                      Wishlist
-                    </div>
-
-                    <div
-                      className="dropdown-item"
-                      onClick={() => onNavigate("address")}
-                    >
-                      Address
-                    </div>
-                    </>
-                  )}
+                    {role === "user" && (
+                      <>
+                        <div className="dropdown-item" onClick={() => onNavigate("orders")}>
+                          Orders
+                        </div>
+                        <div className="dropdown-item" onClick={() => onNavigate("wishlist")}>
+                          Wishlist
+                        </div>
+                        <div className="dropdown-item" onClick={() => onNavigate("address")}>
+                          Address
+                        </div>
+                      </>
+                    )}
 
                     <div
                       className="dropdown-item logout-btn"
@@ -250,10 +238,9 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* CATEGORY BAR */}
+      {/* USER CATEGORY BAR */}
       {isLoggedIn && role === "user" && (
         <div className="category-bar">
-          {/* HOME */}
           <button
             className={activeParent === "home" ? "active-parent" : ""}
             onClick={() => navigateToHomeWithParent("home")}
@@ -261,7 +248,6 @@ useEffect(() => {
             Home
           </button>
 
-          {/* PARENT CATEGORIES */}
           {parentCategories.map((parent, index) => (
             <div
               key={index}
@@ -270,15 +256,12 @@ useEffect(() => {
               onMouseLeave={() => setSubCategories([])}
             >
               <button
-                className={
-                  activeParent === parent ? "active-parent" : ""
-                }
+                className={activeParent === parent ? "active-parent" : ""}
                 onClick={() => navigateToHomeWithParent(parent)}
               >
                 {parent}
               </button>
 
-              {/* SUB CATEGORY DROPDOWN */}
               {subCategories.length > 0 && hoverParent === parent && (
                 <div className="dropdown-category">
                   {subCategories.map((sub, idx) => (

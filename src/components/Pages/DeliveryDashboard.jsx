@@ -2,27 +2,60 @@ import React, { useEffect, useState } from "react";
 import api from "../../api";
 import "./Delivery.css";
 
-export default function DeliveryDashboard() {
-  const [orders, setOrders] = useState([]);
+export default function DeliveryDashboard({ pageProps,onNavigate }) {
+  const filter = pageProps?.filter || "Assigned";
 
-  // DEFINE STEPS HERE (FIX)
+  const [orders, setOrders] = useState([]);
+  const [filteredOrders, setFilteredOrders] = useState([]);
+
   const steps = ["Ordered", "Shipped", "Out for Delivery", "Delivered"];
 
   useEffect(() => {
     loadOrders();
   }, []);
 
+  useEffect(() => {
+    applyFilter();
+  }, [orders, filter]);
+
   const loadOrders = async () => {
     const res = await api.get("/api/delivery/orders");
-    if (res.data.success) setOrders(res.data.orders);
-    else setOrders([]);
+    setOrders(res.data.success ? res.data.orders : []);
   };
 
-  const updateStatus = async (orderId, currentStatus) => {
-    const index = steps.indexOf(currentStatus);
-    if (index === -1 || index === steps.length - 1) return;
+  const applyFilter = () => {
+    const today = new Date();
 
-    const nextStatus = steps[index + 1];
+    let filtered = orders;
+
+    if (filter === "Pending")
+      filtered = orders.filter(o => o.status !== "Delivered");
+
+    else if (filter === "TotalDelivered")
+      filtered = orders.filter(o => o.status === "Delivered");
+
+    else if (filter === "InProgress")
+      filtered = orders.filter(o => o.status === "Out for Delivery");
+
+    else if (filter === "DeliveredToday")
+      filtered = orders.filter(o => {
+        if (o.status !== "Delivered" || !o.updated_at) return false;
+        const dt = new Date(o.updated_at);
+        return (
+          dt.getFullYear() === today.getFullYear() &&
+          dt.getMonth() === today.getMonth() &&
+          dt.getDate() === today.getDate()
+        );
+      });
+
+    setFilteredOrders(filtered);
+  };
+
+  const updateStatus = async (orderId, currStatus) => {
+    const idx = steps.indexOf(currStatus);
+    if (idx === -1 || idx === steps.length - 1) return;
+
+    const nextStatus = steps[idx + 1];
 
     await api.put("/api/delivery/update-status", {
       order_id: orderId,
@@ -34,44 +67,51 @@ export default function DeliveryDashboard() {
 
   return (
     <div className="delivery-page">
-      <h2>Delivery Dashboard</h2>
+      <h2>Orders – {filter}</h2>
 
-      {/* NO ORDERS */}
-      {orders.length === 0 && (
+      {filteredOrders.length === 0 && (
         <div className="no-delivery-orders">
-          <h3>No orders to deliver</h3>
+          <h3>No orders found</h3>
         </div>
       )}
 
-      {/* ORDERS LIST */}
-      {orders.map((o) => {
-        const nextStep =
+      {filteredOrders.map((o) => {
+        const next =
           steps[steps.indexOf(o.status) + 1] || null;
 
         return (
-          <div className="delivery-card" key={o.id}>
+          <div className="delivery-card" key={o.id} >
+          
+            <button className="orderview" 
+             onClick={() => onNavigate("orderSummary", { orderId: o.id })}
+              >
+              <b>Order Details </b>              
+            </button>
+
             <p><b>Order #{o.id}</b></p>
-            <p>Customer: {o.firstname} {o.lastname}</p>
-            <p>Phone:+91 {o.phone}</p>
-            <p>Address: {o.address_line}, {o.pincode}</p>
+            <p><b>Customer:</b> {o.firstname} {o.lastname}</p>
+            <p><b>Phone:</b> +91 {o.phone}</p>
+            <p><b>Address:</b> {o.address_line}, {o.pincode}</p>
+            <p><b>Payment Mode:</b> {o.payment_method}</p>
+            
+            <p><b>Status:</b> {o.status}</p>
 
-            {/* TRACKING TIMELINE */}
-          <p>Status: {o.status}</p> 
-
-            {/*ACTION BUTTON */}
-            {nextStep ? (
+            {next ? (
               <button
                 className="status-btn"
                 onClick={() => updateStatus(o.id, o.status)}
               >
-                Mark as “{nextStep}”
+                Mark as "{next}"
               </button>
             ) : (
-              <p className="delivered-text">Order Delivered</p>
+              <p className="delivered-text"><b>Order Delivered</b></p>
             )}
+            
           </div>
+          
         );
       })}
+      
     </div>
   );
 }

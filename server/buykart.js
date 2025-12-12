@@ -72,7 +72,7 @@ app.post("/api/login", async (req, res) => {
         id: user.id,
         firstname: user.firstname,
         lastname: user.lastname,
-        username: user.UserName,
+        username: user.username,
         email: user.email,
         phoneNo: user.phoneNo,
         role: user.role || "user",
@@ -611,7 +611,18 @@ app.delete("/api/address/delete/:id", async (req, res) => {
 app.get("/api/delivery/orders", async (req, res) => {
   try {
     const [orders] = await dbPromise.query(`
-      SELECT o.*, u.firstname, u.lastname,a.phone, a.address_line, a.pincode
+      SELECT 
+        o.id, 
+        o.user_id,
+        o.status,
+        o.payment_method,
+        o.created_at,
+        o.updated_at,
+        u.firstname, 
+        u.lastname,
+        a.phone, 
+        a.address_line, 
+        a.pincode
       FROM orders o
       JOIN users u ON u.id = o.user_id
       JOIN addresses a ON a.id = o.address_id
@@ -624,6 +635,7 @@ app.get("/api/delivery/orders", async (req, res) => {
     res.status(500).json({ success: false });
   }
 });
+
 
 //update delivery status
 app.put("/api/delivery/update-status", async (req, res) => {

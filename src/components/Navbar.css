@@ -163,9 +163,9 @@
 }
 
 /* ACTIVE PARENT CATEGORY */
-.active-parent {
-  text-decoration: underline;
-  text-underline-offset: 3px; 
+.active-parent,.active-nav {
+  text-decoration:underline yellow;
+  text-underline-offset: 5px; 
   text-decoration-thickness: 2px; 
 }
 
@@ -216,3 +216,5 @@
   border-radius: 50%;
   font-weight: bold;
 }
+
+

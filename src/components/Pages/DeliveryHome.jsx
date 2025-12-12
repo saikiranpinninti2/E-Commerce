@@ -8,6 +8,7 @@ export default function DeliveryHome({ onNavigate }) {
     pending: 0,
     deliveredToday: 0,
     inProgress: 0,
+    delivered : 0,
   });
 
   useEffect(() => {
@@ -19,19 +20,24 @@ export default function DeliveryHome({ onNavigate }) {
     if (!res.data.success) return;
 
     const orders = res.data.orders;
+    const today = new Date();
 
-    const today = new Date().toISOString().split("T")[0];
+    const deliveredTodayCount = orders.filter(o => {
+      if (o.status !== "Delivered" || !o.updated_at) return false;
+      const dt = new Date(o.updated_at);
+      return (
+        dt.getFullYear() === today.getFullYear() &&
+        dt.getMonth() === today.getMonth() &&
+        dt.getDate() === today.getDate()
+      );
+    }).length;
 
     setStats({
       assigned: orders.length,
       pending: orders.filter(o => o.status !== "Delivered").length,
-      deliveredToday: orders.filter(
-        o => o.status === "Delivered" &&
-             o.updated_at?.startsWith(today)
-      ).length,
-      inProgress: orders.filter(
-        o => o.status === "Out for Delivery"
-      ).length,
+      deliveredToday: deliveredTodayCount,
+      inProgress: orders.filter(o => o.status === "Out for Delivery").length,
+      delivered: orders.filter(o => o.status === "Delivered").length,
     });
   };
 
@@ -42,7 +48,7 @@ export default function DeliveryHome({ onNavigate }) {
       <div className="delivery-cards">
         <div
           className="delivery-card metric"
-          onClick={() => onNavigate("delivery")}
+          onClick={() => onNavigate("delivery", { filter: "Assigned" })}
         >
           <h3>Assigned Orders</h3>
           <p>{stats.assigned}</p>
@@ -50,24 +56,36 @@ export default function DeliveryHome({ onNavigate }) {
 
         <div
           className="delivery-card metric"
-          onClick={() => onNavigate("delivery")}
+          onClick={() => onNavigate("delivery", { filter: "Pending" })}
         >
           <h3>Pending Deliveries</h3>
           <p>{stats.pending}</p>
         </div>
 
-        <div className="delivery-card metric">
+        <div
+          className="delivery-card metric"
+          onClick={() => onNavigate("delivery", { filter: "DeliveredToday" })}
+        >
           <h3>Delivered Today</h3>
           <p>{stats.deliveredToday}</p>
         </div>
 
         <div
           className="delivery-card metric"
-          onClick={() => onNavigate("delivery")}
+          onClick={() => onNavigate("delivery", { filter: "InProgress" })}
         >
           <h3>In Progress</h3>
           <p>{stats.inProgress}</p>
         </div>
+
+        <div
+          className="delivery-card metric"
+          onClick={() => onNavigate("delivery", { filter: "TotalDelivered" })}
+        >
+          <h3>Total orders Delivered</h3>
+          <p>{stats.delivered}</p>
+        </div>
+
       </div>
     </div>
   );
