@@ -1,0 +1,51 @@
+/*Adminmanageuser home*/
+.manageuser{
+  margin-top: 120px;
+  text-align: center;
+}
+
+.manageuser h2{
+  color: white;
+}
+
+/* Table Styling */
+.table {
+  width:fit-content;
+  background-color: white;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 50px auto;
+}
+
+.table th,
+.table td {
+  border: 1px solid #e6e3e3;
+  padding: 12px;
+  text-align: center;
+}
+
+.table th {
+  background-color:#1e293b;
+  color: white;
+  font-weight: 600;
+}
+
+.table tr:nth-child(even) {
+  background-color: #efeff0;
+}
+
+.table tr:hover {
+  background-color: #e2e6ea;
+}
+
+/* Role dropdown */
+select {
+  
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #1e293b;
+  color: white;
+  cursor: pointer;
+  
+}

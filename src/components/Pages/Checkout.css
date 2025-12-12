@@ -1,0 +1,74 @@
+.checkout-page {
+  display: grid;
+  grid-template-columns: 1fr 500px;
+  gap: 50px;
+  padding: 50px 30px;
+  color: white;
+}
+
+.checkout h1 {
+  margin: 150px 0px 0px 30px;
+  color: white;
+}
+.checkout-right {
+  background: #1f2937;
+  height: fit-content;
+  padding: 20px;
+  border-radius: 8px;
+}
+.checkout-left {
+  background: #111827;
+  height: fit-content;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.address-card {
+  background: #1f2937;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  border: 1px solid rgb(146, 146, 146);
+}
+.address-card.selected { 
+  border-color: #06b6d4;
+ }
+
+.place-order-btn {
+  padding: 12px;
+  margin-top: 20px;
+  width: 220px;
+  background: #ffe600;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.summary-row {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(109, 105, 105);
+}
+
+.price {
+  margin-left:auto;
+  padding-right: 20px;
+  font-weight:bold;
+ }
+.summary-row img {
+   width:48px;
+   height:48px;
+   object-fit:contain;
+   border-radius:6px; 
+   background:#fff;
+  }
+
+.summary-total { 
+  margin-top:12px;
+  padding-right: 20px;
+   text-align:right; 
+   font-size:18px; 
+  }

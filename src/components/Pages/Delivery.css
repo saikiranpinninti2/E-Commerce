@@ -1,0 +1,37 @@
+.delivery-page {
+  width: fit-content;
+  margin: 60px auto;
+  padding: 30px;
+  color: white;
+}
+
+.delivery-page h2{
+  text-align: center;
+  margin-bottom: 40px;
+}
+.delivery-card {
+  background: #1e293b;
+  color: white;
+  border-radius: 10px;
+  padding: 30px 70px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.delivery-card button {
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: none;
+  background: #16a34a;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.no-delivery-orders {
+  text-align: center;
+  padding: 40px;
+  color: #adadad;
+  border-radius: 10px;
+  margin-top: 20px;
+}

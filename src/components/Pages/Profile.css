@@ -1,0 +1,95 @@
+.profile-page {
+  padding: 120px 20px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-card {
+  background: #1e293b;
+  padding: 25px;
+  width: auto;
+  border-radius: 12px;
+  box-shadow: 0px 0px 10px #00000055;
+
+}
+
+.profile-card p{
+  margin:10px 50px;
+}
+
+.edit-btn{
+ display: block;
+ margin: 20px auto; 
+ border: none;
+}
+
+.profile-icon {
+  font-size: 50px;
+  background: #eef2ff;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.save-btn,
+.cancel-btn {
+  border: none;
+  padding: 10px 18px;
+  font-size: 15px;
+  margin: 15px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+/* Edit Button */
+.save-btn,.edit-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+/* Cancel Button */
+.cancel-btn {
+  background: #ff0000;
+  color: white;
+}
+
+.save-btn:hover,.cancel-btn:hover ,.edit-btn:hover{
+  opacity: 0.5;
+}
+
+/* Edit Fields Section */
+.edit-field {
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+.edit-field label {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: white;
+  margin-bottom: 5px;
+}
+
+.edit-field input {
+  width: 95%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 15px;
+  transition: border 0.3s;
+}
+
+.edit-field input:focus {
+  border: 1px solid #3b82f6;
+  outline: none;
+  box-shadow: 0 0 3px rgba(59, 130, 246, 0.4);
+}
+

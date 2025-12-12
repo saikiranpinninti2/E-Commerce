@@ -1,0 +1,66 @@
+.home-container {
+  padding: 20px;
+  margin-top: 100px;
+}
+
+.home-container h1 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: white;
+}
+.no-products {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 20px;
+  color: #cccbcb;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 10px;
+  transition: transform 0.2s ease-in-out;
+  background: #d6d4d4;
+}
+
+.product-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.product-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/*Cart and Wishlist Buttons inside home*/
+
+.product-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.product-actions button {
+  margin: 5px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #2874f0;
+  color: #2874f0;
+  background: white;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.product-actions button:hover {
+  opacity: 0.5;
+}
