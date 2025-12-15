@@ -8,6 +8,24 @@
   margin-bottom: 30px;
   color: white;
 }
+
+.stockupdate {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* RED – Out of Stock */
+.out-stock,.low-stock {
+  color: #d32f2f;
+}
+
+/* GREEN – In Stock (>=5) */
+.in-stock {
+  color: #2e7d32;
+}
+
+
 .no-products {
   text-align: center;
   margin-top: 40px;
@@ -50,7 +68,7 @@
 }
 
 .product-actions button {
-  margin: 5px;
+  margin: 4px;
   width: 100%;
   padding: 8px;
   border: 1px solid #2874f0;
@@ -63,4 +81,15 @@
 
 .product-actions button:hover {
   opacity: 0.5;
+}
+
+button.btn-disable {
+  background:transparent !important;
+  color: rgb(255, 0, 0) !important;
+  border: none !important;
+  cursor: not-allowed;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }

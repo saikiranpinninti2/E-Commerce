@@ -187,6 +187,49 @@ app.put("/api/update-role", async (req, res) => {
   }
 });
 
+// Add user by Admin
+app.post("/api/add-user", async (req, res) => {
+  try {
+    let {
+      firstname,
+      lastname,
+      username,
+      email,
+      phoneNo,
+      password,
+      role
+    } = req.body;
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const sql = `
+      INSERT INTO users
+      (firstname, lastname, username, email, phoneNo, password, role)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    db.query(
+      sql,
+      [firstname, lastname, username, email, phoneNo, hashedPassword, role],
+      (err) => {
+        if (err) {
+          console.error(err);
+          return res.json({ success: false, message: "Database error" });
+        }
+
+        res.json({ success: true, message: "User added successfully" });
+      }
+    );
+
+  } catch (error) {
+    console.error("Add User Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+
+
 // Add product (admin only)
 app.post("/api/products", async (req, res) => {
   const { adminId, name, description, price, image, category, parentCategory} = req.body;
@@ -248,6 +291,28 @@ app.get("/api/sub-categories/:parent", async (req, res) => {
     res.status(500).json({ success: false, message: "Error fetching subcategories" });
   }
 });
+
+
+//Full details of particular product
+// Get single product details
+app.get("/api/products/:id", async (req, res) => {
+  try {
+    const [[product]] = await dbPromise.query(
+      "SELECT * FROM products WHERE id = ?",
+      [req.params.id]
+    );
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    res.json({ success: true, product });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
 
 
 // ---------------- CART API ----------------
@@ -323,6 +388,7 @@ app.get("/api/cart/:user_id", async (req, res) => {
             c.quantity,
             p.name,
             p.price,
+            p.availability,
             p.image,
             p.category,
             p.parent_category
@@ -415,6 +481,7 @@ app.get("/api/wishlist/:user_id", async (req, res) => {
          w.product_id,
          p.name,
          p.price,
+         p.availability,
          p.image
        FROM wishlist w
        JOIN products p ON p.id = w.product_id

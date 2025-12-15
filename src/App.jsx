@@ -7,6 +7,7 @@ import Login from "./components/Auth/Login";
 import Signup from "./components/Auth/Signup";
 
 import Home from "./components/Pages/Home";
+import ProductDetails from "./components/Pages/ProductDetails";
 import Cart from "./components/Pages/Cart";
 import Wishlist from "./components/Pages/Wishlist";
 import Checkout from "./components/Pages/Checkout";
@@ -112,9 +113,17 @@ export default function App() {
           selectedSubCategory={filterData.subCategory}
           searchText={filterData.search}
           setCartCount={setCartCount}
+          onNavigate={handleNavigate}
         />
       )}
-
+      {page === "productDetails" && pageProps.product && (
+  <ProductDetails
+    product={pageProps.product}
+    onNavigate={handleNavigate}
+    setCartCount={setCartCount}
+  />
+)}
+  
       {page === "cart" && <Cart onNavigate={handleNavigate} setCartCount={setCartCount} />}
       {page === "wishlist" && <Wishlist onNavigate={handleNavigate} setCartCount={setCartCount} />}
       {page === "checkout" && <Checkout onNavigate={handleNavigate} setCartCount={setCartCount} />}

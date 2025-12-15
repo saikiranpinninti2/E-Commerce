@@ -1,8 +1,22 @@
 .delivery-page {
+  min-width: 700px;
   width: fit-content;
   margin: 60px auto;
   padding: 30px;
   color: white;
+}
+
+.backbtn{
+  background:yellow;
+  margin-top: 20px;
+  border: none;
+  border-radius: 5px;
+  font-size: 17px;
+  margin-left: -350px;
+}
+
+.backbtn:hover{
+  opacity: 0.8;
 }
 
 .delivery-page h2{

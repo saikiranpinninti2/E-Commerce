@@ -65,8 +65,12 @@ export default function Wishlist({ setCartCount }) {
                 <span className="wishlist-new">₹{item.price}</span>
               </div>
 
-              <button className="wishlist-add-btn" onClick={() => addToCart(item)}>
-                Add to Cart
+              <button 
+                onClick={() => addToCart(item)}
+                disabled={item.availability == 0}
+                className={item.availability == 0 ? "btn-disabled" : "wishlist-add-btn"}
+              >
+                {item.availability == 0 ? "Out of Stock" : "Add to Cart"}
               </button>
 
             </div>

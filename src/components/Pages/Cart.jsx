@@ -70,6 +70,7 @@ export default function Cart({ onNavigate, setCartCount }) {
                   <p className="cart-category">
                     {item.parent_category} → <b>{item.category}</b>
                   </p>
+                 
                   <p className="cart-price">₹{item.price}</p>
 
                   <div className="cart-qty-controls">
@@ -87,6 +88,7 @@ export default function Cart({ onNavigate, setCartCount }) {
                       onClick={() =>
                         updateQuantity(item.id, item.quantity + 1)
                       }
+                      disabled={item.quantity >= item.availability}
                     >
                       +
                     </button>

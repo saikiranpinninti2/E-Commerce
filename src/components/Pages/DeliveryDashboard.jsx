@@ -67,7 +67,10 @@ export default function DeliveryDashboard({ pageProps,onNavigate }) {
 
   return (
     <div className="delivery-page">
-      <h2>Orders – {filter}</h2>
+     <button className="backbtn" onClick={() => onNavigate("deliveryHome")}
+      > ⇽Back to Home
+     </button>
+      <h2> Orders – {filter}</h2>
 
       {filteredOrders.length === 0 && (
         <div className="no-delivery-orders">

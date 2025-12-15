@@ -59,6 +59,15 @@
   background: #e6f0ff;
 }
 
+button.btn-disabled {
+  background:transparent !important;
+  color: rgb(255, 0, 0) !important;
+  font-weight: 1000;
+  padding: 10px 60px;
+  border: none !important;
+  cursor: not-allowed;
+}
+
 
 /* Remove icon (top-right) */
 .wishlist-remove-btn {

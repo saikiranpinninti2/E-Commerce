@@ -1,0 +1,154 @@
+/* ---------- PRODUCT DETAILS PAGE ---------- */
+
+.product-details-container {
+  padding: 30px;
+  margin-top: 80px;
+  min-height: 100vh;
+}
+
+/* Back button */
+.back-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  margin: 40px auto;
+}
+
+/* Main layout */
+.details-wrapper {
+  display: flex;
+  width:80%;
+  margin: auto 100px;
+  gap: 40px;
+  background: #d1d4d8;
+  padding: 30px;
+  border-radius: 6px;
+}
+
+/* Product image */
+.details-wrapper img {
+  width: 350px;
+  height: 350px;
+  object-fit: contain;
+  padding: 15px;
+}
+
+/* Right side info */
+.details-info {
+  flex: 1;
+}
+
+/* Product name */
+.details-info h1 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.category{
+  float: left;
+}
+/* Price */
+.details-info h2 {
+  font-size: 28px;
+  color: #212121;
+  margin-bottom: 15px;
+}
+
+/* Description */
+.description {
+  font-size: 15px;
+  color: #333;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* Stock info */
+.stock {
+  font-weight: 500;
+  margin-bottom: 20px;
+  color: green;
+}
+
+.stock.out {
+  color: red;
+}
+
+.stock.in {
+  color: green;
+}
+
+/* Buttons */
+.details-info button {
+  padding: 12px 30px;
+  background: transparent;
+  border: 1px solid #2874f0;
+  color: #2874f0;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.details-info button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.product-options {
+  margin: 12px 0;
+}
+
+/* ---------- PRODUCT OPTIONS ---------- */
+
+.product-options {
+  margin: 20px 0;
+}
+
+.option-group {
+  margin-bottom: 18px;
+}
+
+.option-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #212121;
+}
+
+/* Option items container */
+.option-item {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 12px;
+  margin-bottom: 8px;
+  padding: 6px 14px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+/* Hide default radio */
+.option-item input[type="radio"] {
+  display: none;
+}
+
+/* Hover effect */
+.option-item:hover {
+  border-color: #2874f0;
+  color: #2874f0;
+}
+
+/* Selected option */
+.option-item input[type="radio"]:checked + span,
+.option-item:has(input[type="radio"]:checked) {
+  background-color: #2874f0;
+  color: #fff;
+  border-color: #2874f0;
+}
+
+
