@@ -18,6 +18,8 @@ import AddressForm from "./components/Pages/AddressForm";
 import Profile from "./components/Pages/Profile";
 
 import AdminManageUsers from "./components/AdminManageUsers";
+import AdminOrdersView from "./components/AdminOrdersView";
+import AdminHome from "./components/Pages/AdminHome";
 import AddProduct from "./components/Pages/AddProduct";
 
 import DeliveryHome from "./components/Pages/DeliveryHome";
@@ -145,7 +147,10 @@ export default function App() {
 
       {/* ADMIN */}
       {page === "adminManageUsers" && role === "admin" && <AdminManageUsers />}
-      {page === "addProduct" && role === "admin" && <AddProduct />}
+      {page === "adminOrdersView" && role === "admin" && <AdminOrdersView />}
+      {page === "addProduct" && role === "admin" && <AddProduct  onNavigate={handleNavigate} />}
+      {page === "adminHome" && role === "admin" && <AdminHome  onNavigate={handleNavigate} />}
+
 
       <ToastContainer position="bottom-right" autoClose={3000} />
     </>

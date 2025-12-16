@@ -93,3 +93,74 @@ button.btn-disable {
 button:disabled {
   cursor: not-allowed;
 }
+
+/* SAFE SIDEBAR FILTER  */
+
+.home-wrapper {
+  display: flex;
+  gap: 20px;
+}
+
+.home-sidebar {
+  width: 220px;
+  padding: 25px;
+  background: #0f172a;
+  color: white;
+  border-radius: 5px;
+  height: fit-content;
+}
+
+.home-sidebar h4 {
+ margin:0 30px 30px 30px;
+  text-align: center;
+}
+
+.home-sidebar input {
+  padding: 10px;
+}
+
+.stock-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+select{
+  margin: 10px auto;
+}
+
+.clear-filter-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: #dd073d;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.home-content {
+  flex: 1;
+}
+
+.price-range {
+  margin-bottom: 15px;
+}
+
+.range-values {
+  font-size: 14px;
+  margin: 5px;
+}
+
+.price-range input[type="range"] {
+  width: 100%;
+  margin: 4px 0;
+}
+
+.home-sidebar select {
+  width: 100%;
+  padding: 6px;
+  margin-bottom: 10px;
+}

@@ -3,7 +3,7 @@ import api from "../../api";
 import { toast } from "react-toastify";
 import "./AddProduct.css";   // <-- import CSS
 
-export default function AddProduct() {
+export default function AddProduct({onNavigate}) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -29,13 +29,8 @@ export default function AddProduct() {
       });
 
       if (res.data.success) {
-        toast.success("Product added!");
-        setName("");
-        setDescription("");
-        setPrice("");
-        setImage("");
-        setCategory("");
-        setParentCategory("");
+        toast.success("Product added successfully!");
+        onNavigate("adminHome");
       }
     } catch {
       toast.error("Error adding product");
@@ -93,8 +88,10 @@ export default function AddProduct() {
             value={image} onChange={(e) => setImage(e.target.value)}
       />
       
-
-      <button type="submit" >Add Product</button>
+     <div className="addProduct-btn">
+      <button type="submit"  >Add Product</button>
+      <button className="cancel" onClick={() => onNavigate("adminHome")}>Cancel</button>
+      </div>
       </form>
     </div>
   );

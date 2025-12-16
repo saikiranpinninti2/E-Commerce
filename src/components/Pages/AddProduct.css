@@ -12,26 +12,42 @@
 
 .add-container input,
 .add-container textarea {
-  width: 85%;
+  width: 88%;
   padding: 10px;
   margin: 8px 20px;
   border: 1px solid #ccc;
   border-radius: 6px;
 }
 
-.add-container button {
-  width: 50%;
-  padding: 10px;
-  margin: 15px 110px;
-  background: yellow;
-  border: none;
-  border-radius: 6px;
+.addProduct-btn {
+  display: flex;
+  text-align: center;
+}
+
+.addProduct-btn button{
+   border: none;
+  border-radius: 4px;
   cursor: pointer;
-  transition: 0.2s;
+  margin: 30px auto;
+ 
+ 
 }
 
-.add-container button:hover {
-  background: gold;
+/* PRIMARY BUTTON (Add Product) */
+.addProduct-btn button[type="submit"] {
+  padding: 10px 20px;
+  background-color: yellow;
 }
 
+/* CANCEL BUTTON */
+.addProduct-btn .cancel {
+  padding: 10px 25px;
+  background-color: red;
+  color: white;
+}
+
+.addProduct-btn button:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
 

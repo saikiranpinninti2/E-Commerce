@@ -292,6 +292,49 @@ app.get("/api/sub-categories/:parent", async (req, res) => {
   }
 });
 
+// -------- DELETE PRODUCT (ADMIN ONLY) --------
+app.delete("/api/products/:id", async (req, res) => {
+  try {
+    const productId = req.params.id;
+    const adminId = req.query.adminId; // admin id from frontend
+
+    // check admin
+    const ok = await isAdminById(adminId);
+    if (!ok) {
+      return res.status(403).json({
+        success: false,
+        message: "Admin access only"
+      });
+    }
+
+    // delete product
+    const [result] = await dbPromise.query(
+      "DELETE FROM products WHERE id = ?",
+      [productId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.json({
+        success: false,
+        message: "Product not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Product deleted successfully"
+    });
+
+  } catch (err) {
+    console.error("Delete product error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
+  }
+});
+
+
 
 //Full details of particular product
 // Get single product details
@@ -654,6 +697,61 @@ app.put("/api/orders/update-status", async (req, res) => {
     res.status(500).json({ success: false });
   }
 });
+
+// ADMIN: GET ALL ORDERS WITH ITEMS
+app.get("/api/admin/orders", async (req, res) => {
+  try {
+    const adminId = req.query.adminId;
+
+    // check admin
+    const ok = await isAdminById(adminId);
+    if (!ok) {
+      return res.status(403).json({ success: false, message: "Admin only" });
+    }
+
+    // get all orders
+    const [orders] = await dbPromise.query(`
+      SELECT 
+        o.id,
+        o.user_id,
+        o.total_amount,
+        o.status,
+        o.payment_method,
+        o.created_at,
+        u.firstname,
+        u.lastname,
+        u.email
+      FROM orders o
+      JOIN users u ON u.id = o.user_id
+      ORDER BY o.created_at DESC
+    `);
+
+    // attach items for each order
+    for (let order of orders) {
+      const [items] = await dbPromise.query(`
+        SELECT 
+          oi.product_id,
+          oi.quantity,
+          oi.price,
+          p.name,
+          p.image
+        FROM order_items oi
+        JOIN products p ON p.id = oi.product_id
+        WHERE oi.order_id = ?
+      `, [order.id]);
+
+      order.items = items;
+    }
+
+    res.json({ success: true, orders });
+
+  } catch (err) {
+    console.error("Admin orders error:", err);
+    res.status(500).json({ success: false });
+  }
+});
+
+
 
 //Address update
 

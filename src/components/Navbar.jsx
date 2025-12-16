@@ -84,7 +84,7 @@ const Navbar = ({isLoggedIn,
         <h1 className="logo">BuyKart</h1>
 
         {/* SEARCH BOX (only for user) */}
-        {isLoggedIn && role !== "delivery" && (
+        {isLoggedIn && role === "user" && (
           <div className="search-box">
             <input
               type="text"
@@ -158,6 +158,15 @@ const Navbar = ({isLoggedIn,
                 >
                   Home
                 </button>
+       
+                <button
+                  className={`mini-btn ${
+                    currentPage === "adminOrdersView" ? "active-nav" : ""
+                  }`}
+                  onClick={() => onNavigate("adminOrdersView")}
+                >
+                  Orders
+                </button> 
 
                 <button
                   className={`mini-btn ${
@@ -168,14 +177,6 @@ const Navbar = ({isLoggedIn,
                   Manage Role
                 </button>
 
-                <button
-                  className={`mini-btn ${
-                    currentPage === "addProduct" ? "active-nav" : ""
-                  }`}
-                  onClick={() => onNavigate("addProduct")}
-                >
-                  Add Product
-                </button>
               </>
             )}
 
