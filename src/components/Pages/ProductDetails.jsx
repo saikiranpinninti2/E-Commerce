@@ -1,12 +1,34 @@
 import React, {useState} from "react";
+import api from "../../api";
+import { toast } from "react-toastify";
 import "./ProductDetails.css";
 
-export default function ProductDetails({ product, onNavigate }) {
+export default function ProductDetails({ product, onNavigate,setCartCount }) {
   
    
 
   // Store selected options
 const [selectedOptions, setSelectedOptions] = useState({});
+
+ //Add to cart
+ const user = JSON.parse(localStorage.getItem("user"));
+
+const addToCart = async () => {
+  try {
+    await api.post("/api/cart/add", {
+      user_id: user.id,
+      product_id: product.id
+    });
+
+    const res = await api.get(`/api/cart/${user.id}`);
+    setCartCount(res.data.cart.length);
+
+    toast.success("Added to cart!");
+  } catch (err) {
+    console.error(err);
+  }
+};
+
 
 // Handle option change
 const handleChange = (key, value) => {
@@ -25,7 +47,7 @@ const handleChange = (key, value) => {
 
   return (
     <div className="product-details-container">
-      <button className="back-btn" onClick={() => onNavigate("home")}>
+      <button className="back-btn" onClick={() => onNavigate("home",{refresh : true})}>
         ← Back to Products
       </button>
 
@@ -63,9 +85,7 @@ const handleChange = (key, value) => {
               </div>
             )}
 
-          <p className="category">
-            {product.parent_category} / {product.category}
-          </p>
+         
 
           <p className="description">{product.description}</p>
 
@@ -77,8 +97,11 @@ const handleChange = (key, value) => {
               : `In Stock (${product.availability})`}
           </p>
 
-          <button disabled={product.availability === 0}>
-            {product.availability === 0 ? "Out of Stock" : "Add to Cart"}
+          <button 
+            disabled={product.availability == 0}
+            onClick={addToCart}
+          >
+            {product.availability == 0 ? "Out of Stock" : "Add to Cart"}
           </button>
         </div>
       </div>

@@ -21,28 +21,49 @@ export default function Checkout({ onNavigate, setCartCount }) {
     setCartItems(c.data.cart || []);
   };
 
-  const placeOrder = async () => {
-    if (!selectedAddress) return toast.warning("Please Select an address");
-    if (!payment) return toast.warning("Select payment");
-    toast.success("Order Placed Successfully!")
 
-    const total = cartItems.reduce((s, i) => s + i.price * i.quantity, 0);
+const placeOrder = async () => {
+  if (!selectedAddress) return toast.warning("Please Select an address");
+  if (!payment) return toast.warning("Select payment");
+
+  try {
+    const total = cartItems.reduce(
+      (s, i) => s + i.price * i.quantity,
+      0
+    );
 
     const res = await api.post("/api/orders/create", {
       user_id: user.id,
-      items: cartItems.map(i => ({ product_id: i.product_id || i.product_id, quantity: i.quantity, price: i.price })),
+      items: cartItems.map(i => ({
+        product_id: i.product_id,
+        quantity: i.quantity,
+        price: i.price
+      })),
       total_amount: total,
       payment_method: payment,
       address_id: selectedAddress
     });
 
     if (res.data.success) {
-      // update cart count
+      toast.success("Order Placed Successfully!");
+
       const c = await api.get(`/api/cart/${user.id}`);
       setCartCount(c.data.cart.length);
+
       onNavigate("orderSummary", { orderId: res.data.order_id });
     }
-  };
+  } catch (err) {
+    console.error(err);
+
+    //SHOW BACKEND ERROR MESSAGE
+    const msg =
+      err.response?.data?.message ||
+      "Unable to place order. Please try again.";
+
+    toast.error(msg);
+  }
+};
+
 
   return (
     <div className="checkout" >

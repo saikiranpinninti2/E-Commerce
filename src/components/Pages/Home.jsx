@@ -14,7 +14,7 @@ export default function Home({
   const [allProducts, setAllProducts] = useState([]);
   const user = JSON.parse(localStorage.getItem("user"));
 
-  // ---------------- FETCH PRODUCTS ----------------
+  //  FETCH PRODUCTS 
   const fetchProducts = async () => {
     try {
       const res = await api.get("/api/products");
@@ -27,7 +27,7 @@ export default function Home({
     }
   };
 
-  // ---------------- APPLY FILTERS ----------------
+  // APPLY FILTERS
   const applyFilters = (list) => {
     let filtered = list;
 
@@ -61,7 +61,7 @@ export default function Home({
     setProducts(filtered);
   };
 
-  // ---------------- ADD TO CART ----------------
+  //ADD TO CART
   const addToCart = async (productId) => {
     try {
       await api.post("/api/cart/add", {
@@ -78,7 +78,7 @@ export default function Home({
     }
   };
 
-  // ---------------- ADD TO WISHLIST ----------------
+  // ADD TO WISHLIST 
   const addToWishlist = async (productId) => {
     try {
       const res = await api.post("/api/wishlist/add", {
@@ -97,7 +97,6 @@ export default function Home({
     }
   };
 
-  // ---------------- EFFECTS ----------------
   useEffect(() => {
     fetchProducts();
   }, []);
@@ -106,7 +105,7 @@ export default function Home({
     applyFilters(allProducts);
   }, [selectedParentCategory, selectedSubCategory, searchText]);
 
-  // ---------------- UI ----------------
+ 
   return (
     <div className="home-container">
       {products.length === 0 ? (

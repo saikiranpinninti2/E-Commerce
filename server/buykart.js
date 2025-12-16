@@ -535,36 +535,71 @@ app.post("/api/address/add", async (req, res) => {
 
 // ---------- ORDERS (create, list, details, update status) ----------
 app.post("/api/orders/create", async (req, res) => {
+  const conn = await dbPromise.getConnection();
+
   try {
     const { user_id, items, total_amount, payment_method, address_id } = req.body;
 
+    await conn.beginTransaction();
+
     // Create order
-    const [orderResult] = await dbPromise.query(
+    const [orderResult] = await conn.query(
       "INSERT INTO orders (user_id, total_amount, payment_method, address_id) VALUES (?, ?, ?, ?)",
       [user_id, total_amount, payment_method, address_id]
     );
+
     const order_id = orderResult.insertId;
 
-    // Insert order items
-    for (let item of items) {
-      await dbPromise.query(
-        "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)",
-        [order_id, item.product_id, item.quantity, item.price]
+    // Insert order items + update availability
+ for (let item of items) {
+  // Insert order item
+  await conn.query(
+    "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)",
+    [order_id, item.product_id, item.quantity, item.price]
+  );
+
+  // Get product name + availability
+  const [[product]] = await conn.query(
+    "SELECT name, availability FROM products WHERE id = ?",
+    [item.product_id]
+  );
+
+  if (!product || product.availability < item.quantity) {
+    throw new Error(`Insufficient stock for ${product?.name || "this product"}`);
+  }
+
+  // Reduce availability
+  await conn.query(
+    "UPDATE products SET availability = availability - ? WHERE id = ?",
+    [item.quantity, item.product_id]
+  );
+}
+
+
+    // Remove ordered items from cart
+    const productIds = items.map(i => i.product_id);
+    if (productIds.length > 0) {
+      const placeholders = productIds.map(() => "?").join(",");
+      await conn.query(
+        `DELETE FROM cart WHERE user_id = ? AND product_id IN (${placeholders})`,
+        [user_id, ...productIds]
       );
     }
 
-    // optional: clear user's cart (remove items that were ordered)
-    // Remove only specific product_ids from cart (if you want)
-    const productIds = items.map(i => i.product_id);
-    if (productIds.length > 0) {
-      const placeholders = productIds.map(_ => '?').join(',');
-      await dbPromise.query(`DELETE FROM cart WHERE user_id = ? AND product_id IN (${placeholders})`, [user_id, ...productIds]);
-    }
+    await conn.commit();
 
     res.json({ success: true, order_id });
+
   } catch (err) {
-    console.error("Create order error:", err);
-    res.status(500).json({ success: false });
+    await conn.rollback();
+    console.error("Create order error:", err.message);
+
+    res.status(500).json({
+      success: false,
+      message: err.message || "Order failed"
+    });
+  } finally {
+    conn.release();
   }
 });
 
