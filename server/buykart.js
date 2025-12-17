@@ -116,6 +116,48 @@ app.get("/api/user/:id", async (req, res) => {
   }
 });
 
+// -------- CHANGE PASSWORD --------
+app.put("/api/change-password", async (req, res) => {
+  const { userId, oldPassword, newPassword } = req.body;
+
+  if (!userId || !oldPassword || !newPassword) {
+    return res.json({ success: false, message: "All fields required" });
+  }
+
+  try {
+    const [[user]] = await dbPromise.query(
+      "SELECT password FROM users WHERE id = ?",
+      [userId]
+    );
+
+    if (!user) {
+      return res.json({ success: false, message: "User not found" });
+    }
+
+    // Verify old password
+    const match = await bcrypt.compare(oldPassword, user.password);
+    if (!match) {
+      return res.json({ success: false, message: "Current password is incorrect" });
+    }
+
+    // Hash new password
+    const hashed = await bcrypt.hash(newPassword, 10);
+
+    // Update password
+    await dbPromise.query(
+      "UPDATE users SET password = ? WHERE id = ?",
+      [hashed, userId]
+    );
+
+    res.json({ success: true, message: "Password updated successfully" });
+
+  } catch (err) {
+    console.error("Change password error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+
 // ---------------- UPDATE USER PROFILE ----------------
 app.put("/api/user/update/:id", async (req, res) => {
   const userId = req.params.id;

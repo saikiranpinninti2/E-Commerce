@@ -223,6 +223,14 @@ const Navbar = ({isLoggedIn,
                     )}
 
                     <div
+                      className="dropdown-item"
+                      onClick={() => onNavigate("changePassword")}
+                     >
+                      Change Password
+                    </div>
+
+
+                    <div
                       className="dropdown-item logout-btn"
                       onClick={() => {
                         onLogout();

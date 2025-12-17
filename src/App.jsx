@@ -16,6 +16,7 @@ import OrdersList from "./components/Pages/OrderList";
 import Address from "./components/Pages/Address";
 import AddressForm from "./components/Pages/AddressForm";
 import Profile from "./components/Pages/Profile";
+import ChangePassword from "./components/Pages/ChangePassword"
 
 import AdminManageUsers from "./components/AdminManageUsers";
 import AdminOrdersView from "./components/AdminOrdersView";
@@ -28,9 +29,6 @@ import DeliveryDashboard from "./components/Pages/DeliveryDashboard";
 export default function App() {
   const storedUser = JSON.parse(localStorage.getItem("user"));
   const username = storedUser?.username ;
-
-
-
   const role = storedUser?.role || localStorage.getItem("role");
   
 
@@ -134,6 +132,8 @@ export default function App() {
       {page === "address" && <Address onNavigate={handleNavigate} />}
       {page === "addressForm" && <AddressForm onNavigate={handleNavigate} pageProps={pageProps} />}
       {page === "profile" && <Profile />}
+      {page === "changePassword" && <ChangePassword />}
+
 
       {/* DELIVERY */}
       {page === "deliveryHome" && role === "delivery" && (
