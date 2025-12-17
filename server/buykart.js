@@ -292,6 +292,32 @@ app.get("/api/sub-categories/:parent", async (req, res) => {
   }
 });
 
+// UPDATE PRODUCT (admin only)
+app.put("/api/products/:id", async (req, res) => {
+  const productId = req.params.id;
+  const { adminId, name, description, price, availability, image, category, parentCategory } = req.body;
+
+  const isAdmin = await isAdminById(adminId);
+  if (!isAdmin) {
+    return res.status(403).json({ message: "Admin only" });
+  }
+
+  try {
+    await dbPromise.query(
+      `UPDATE products 
+       SET name=?, description=?, price=?, availability=?, image=?, category=?, parent_category=?
+       WHERE id=?`,
+      [name, description, price, availability, image, category, parentCategory, productId]
+    );
+
+    res.json({ success: true, message: "Product updated successfully" });
+  } catch (err) {
+    console.error("Update product error:", err);
+    res.status(500).json({ success: false });
+  }
+});
+
+
 // -------- DELETE PRODUCT (ADMIN ONLY) --------
 app.delete("/api/products/:id", async (req, res) => {
   try {

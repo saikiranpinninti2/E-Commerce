@@ -148,7 +148,10 @@ export default function App() {
       {/* ADMIN */}
       {page === "adminManageUsers" && role === "admin" && <AdminManageUsers />}
       {page === "adminOrdersView" && role === "admin" && <AdminOrdersView />}
-      {page === "addProduct" && role === "admin" && <AddProduct  onNavigate={handleNavigate} />}
+      {page === "addProduct" && role === "admin" && <AddProduct 
+          onNavigate={handleNavigate} 
+          product={pageProps}
+       />}
       {page === "adminHome" && role === "admin" && <AdminHome  onNavigate={handleNavigate} />}
 
 

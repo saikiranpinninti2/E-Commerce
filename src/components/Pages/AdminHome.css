@@ -144,3 +144,59 @@ background-color: red;
 .modal-delete:hover {
   background: #a11e1e;
 }
+
+/* FIX TABLE LAYOUT */
+.admin-product-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+/* SL.NO */
+.admin-product-table th:nth-child(1) {
+  width: 30px;
+}
+
+/* IMAGE */
+.admin-product-table th:nth-child(2) {
+  width: 60px;
+}
+
+/* NAME */
+.admin-product-table th:nth-child(3) {
+  width: 150px;
+}
+
+/* DESCRIPTION */
+.admin-product-table th:nth-child(4),
+.admin-product-table td:nth-child(4) {
+  width: 300px;
+  word-wrap: break-word;
+  line-height: 2;
+  overflow-wrap: break-word;
+
+}
+
+/* PRICE */
+.admin-product-table th:nth-child(5) {
+  width: 70px;
+}
+
+/* STOCK */
+.admin-product-table th:nth-child(6) {
+  width: 50px;
+}
+
+/* PARENT CATEGORY */
+.admin-product-table th:nth-child(7) {
+  width: 110px;
+}
+
+/* CATEGORY */
+.admin-product-table th:nth-child(8) {
+  width: 120px;
+}
+
+/* ACTION */
+.admin-product-table th:nth-child(9) {
+  width: 100px;
+}

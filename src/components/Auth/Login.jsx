@@ -45,7 +45,9 @@ const handleLogin = async () => {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+      {/* 
       <div className="forgot-password">Forgot Password?</div>
+      */}
       <button onClick={handleLogin}>Login</button>
       
      <div className="auth-switch">

@@ -78,7 +78,7 @@ const AdminHome = ({ onNavigate }) => {
     <div className="admin-home">
       <button
         className="addproduct-btn"
-        onClick={() => onNavigate("addProduct")}
+        onClick={() => onNavigate("addProduct",null)}
       >
         + Add Product
       </button>
@@ -133,6 +133,14 @@ const AdminHome = ({ onNavigate }) => {
                 
                 <td>
                   <div className="action-btn">
+                    <button
+                      className="product-edit-btn"
+                      onClick={() => onNavigate("addProduct", product)}
+                    >
+                      Edit
+                    </button>
+                    <span> or </span>
+
                   <button
                     className="product-delete-btn"
                     onClick={() => openDeleteModal(product)}

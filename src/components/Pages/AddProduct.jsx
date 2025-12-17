@@ -1,24 +1,43 @@
 import React, { useState } from "react";
 import api from "../../api";
 import { toast } from "react-toastify";
-import "./AddProduct.css";   // <-- import CSS
+import "./AddProduct.css";   
 
-export default function AddProduct({onNavigate}) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [image, setImage] = useState("");
-  const [category, setCategory] = useState("");
-  const [parentCategory, setParentCategory] = useState("");
+export default function AddProduct({onNavigate , product}) {
+  const [name, setName] = useState(product?.name || "");
+  const [description, setDescription] = useState(product?.description || "");
+  const [price, setPrice] = useState(product?.price || "");
+  const [availability, setAvailability] = useState(product?.availability || "");
+  const [image, setImage] = useState(product?.image || "");
+  const [category, setCategory] = useState(product?.category || "");
+  const [parentCategory, setParentCategory] = useState(product?.parent_category || "");
+  const isEditMode = product && product.id;
+
 
   const user = JSON.parse(localStorage.getItem("user"));
   const adminId = user?.id;
 
-  const handleAdd = async (e) => {
-    e.preventDefault(); // stop page refresh
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      const res = await api.post("/api/products", {
+  try {
+    if (isEditMode) {
+      // UPDATE
+      await api.put(`/api/products/${product.id}`, {
+        adminId,
+        name,
+        description,
+        availability,
+        price,
+        image,
+        category,
+        parentCategory,
+      });
+
+      toast.success("Product updated successfully!");
+    } else {
+      // ADD
+      await api.post("/api/products", {
         adminId,
         name,
         description,
@@ -28,20 +47,22 @@ export default function AddProduct({onNavigate}) {
         parentCategory,
       });
 
-      if (res.data.success) {
-        toast.success("Product added successfully!");
-        onNavigate("adminHome");
-      }
-    } catch {
-      toast.error("Error adding product");
+      toast.success("Product added successfully!");
     }
-  };
+
+    onNavigate("adminHome");
+  } catch {
+    toast.error("Operation failed");
+  }
+};
+
 
   return (
     <div className="add-container">
-      <h2>Add Product</h2>
+      <h2>{isEditMode ? "Edit Product" : "Add Product"}</h2>
 
-      <form onSubmit={handleAdd}>
+<form onSubmit={handleSubmit}>
+
       <input 
             type="text" 
             placeholder="Product Name"
@@ -81,6 +102,17 @@ export default function AddProduct({onNavigate}) {
             onChange={(e) => setPrice(e.target.value)} 
       />
 
+        {isEditMode && (
+    <input
+      type="number"
+      placeholder="Availability"
+      required
+      value={availability}
+      onChange={(e) => setAvailability(e.target.value)}
+    />
+  )}
+
+      
       <input 
             type="text" 
             placeholder="Image URL"
@@ -89,7 +121,10 @@ export default function AddProduct({onNavigate}) {
       />
       
      <div className="addProduct-btn">
-      <button type="submit"  >Add Product</button>
+     <button type="submit">
+        {isEditMode ? "Update Product" : "Add Product"}
+      </button>
+
       <button className="cancel" onClick={() => onNavigate("adminHome")}>Cancel</button>
       </div>
       </form>
