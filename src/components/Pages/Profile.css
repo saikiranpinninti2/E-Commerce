@@ -42,10 +42,9 @@
   border: none;
   padding: 10px 18px;
   font-size: 15px;
-  margin: 15px;
+  margin: 20px 35px;
   cursor: pointer;
   border-radius: 8px;
-  transition: 0.3s;
 }
 
 /* Edit Button */
@@ -67,7 +66,8 @@
 /* Edit Fields Section */
 .edit-field {
   text-align: left;
-  margin-bottom: 15px;
+  width: 300px;
+  margin: 0 50px 15px 30px;
 }
 
 .edit-field label {

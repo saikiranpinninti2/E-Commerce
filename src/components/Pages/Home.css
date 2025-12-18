@@ -136,6 +136,7 @@ select{
   margin-top: 10px;
   padding: 8px;
   background: #dd073d;
+  border-radius: 5px;
   color: white;
   border: none;
   cursor: pointer;

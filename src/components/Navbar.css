@@ -190,6 +190,7 @@
 
 .dropdown-category-item:hover {
   background: #152a5c;
+  border-radius: 5px;
 }
 
 .cart-btn {
