@@ -47,7 +47,8 @@ font-weight: bold;
   width: 60px;
   height: 60px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 5px;
+  background-color: #efeff0;
 }
 
 .in-stock {

@@ -50,7 +50,7 @@ export default function DeliveryHome({ onNavigate }) {
           className="delivery-card metric"
           onClick={() => onNavigate("delivery", { filter: "Assigned" })}
         >
-          <h3>Assigned Orders</h3>
+          <h3>All Orders</h3>
           <p>{stats.assigned}</p>
         </div>
 
