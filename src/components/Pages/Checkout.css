@@ -29,10 +29,11 @@
   border-radius: 8px;
   margin-bottom: 8px;
   cursor: pointer;
-  border: 1px solid rgb(146, 146, 146);
+  border: 2px solid rgb(146, 146, 146);
 }
 .address-card.selected { 
-  border-color: #06b6d4;
+  border-color: yellow;
+  background-color: #1b1a1a;
  }
 
 .place-order-btn {
