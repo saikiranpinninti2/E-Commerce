@@ -1,6 +1,4 @@
-/* =========================
-   HOME LAYOUT
-========================= */
+/*HOME LAYOUT */
 
 .home-container {
   padding: 20px;
@@ -20,9 +18,7 @@
   color: #cccbcb;
 }
 
-/* =========================
-   PRODUCT GRID & CARD
-========================= */
+/* PRODUCT GRID & CARD= */
 
 .product-grid {
   display: grid;
@@ -49,11 +45,10 @@
   height: 250px;
   object-fit: cover;
   border-radius: 10px;
+  background-color: white;
 }
 
-/* =========================
-   STOCK STATUS
-========================= */
+/* STOCK STATUS */
 
 .stockupdate {
   font-weight: 600;
@@ -70,9 +65,7 @@
   color: #2e7d32;
 }
 
-/* =========================
-   PRODUCT ACTIONS
-========================= */
+/* PRODUCT ACTIONS*/
 
 .product-actions {
   display: flex;
@@ -109,9 +102,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* =========================
-   QUANTITY SELECTOR (- 1 +)
-========================= */
+/* QUANTITY SELECTOR (- 1 +)*/
 
 .qty-box {
   display: flex;
@@ -144,9 +135,7 @@ button:disabled {
   font-weight: bold;
 }
 
-/* =========================
-   LIKE (WISHLIST) BUTTON
-========================= */
+/*WISHLIST BUTTON*/
 
 .like-wrapper {
   position: absolute;
@@ -168,9 +157,7 @@ button:disabled {
   color: red;
 }
 
-/* =========================
-   SIDEBAR FILTER
-========================= */
+/* SIDEBAR FILTER*/
 
 .home-wrapper {
   display: flex;

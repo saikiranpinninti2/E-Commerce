@@ -68,7 +68,8 @@ export default function Home({
       filtered = filtered.filter(
         p =>
           p.name.toLowerCase().includes(s) ||
-          p.category.toLowerCase().includes(s)
+          p.category.toLowerCase().includes(s) || 
+          (p.description && p.description.toLowerCase().includes(s))
       );
     }
 
@@ -92,7 +93,7 @@ export default function Home({
     setProducts(filtered);
   };
 
-  //  ADD TO CART
+//  ADD TO CART
 const addToCart = async (productId, quantity) => {
   try {
     const res = await api.post("/api/cart/add", {
@@ -118,7 +119,7 @@ const addToCart = async (productId, quantity) => {
   }
 };
 
-    //ADD TO WISHLIST
+//ADD TO WISHLIST
 const addToWishlist = async (productId) => {
   try {
     const res = await api.post("/api/wishlist/add", {
