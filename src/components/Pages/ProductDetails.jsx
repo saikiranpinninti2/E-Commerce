@@ -6,19 +6,23 @@ import "./ProductDetails.css";
 export default function ProductDetails({ product, onNavigate,setCartCount }) {
   
    
-
-  // Store selected options
+const [availableStock, setAvailableStock] = useState(product.availability);
+ const user = JSON.parse(localStorage.getItem("user"));
+// Store selected options
 const [selectedOptions, setSelectedOptions] = useState({});
 
  //Add to cart
- const user = JSON.parse(localStorage.getItem("user"));
-
 const addToCart = async () => {
+  if (availableStock === 0) return;
+
   try {
     await api.post("/api/cart/add", {
       user_id: user.id,
       product_id: product.id
     });
+
+    // Reduce stock locally
+    setAvailableStock(prev => prev - 1);
 
     const res = await api.get(`/api/cart/${user.id}`);
     setCartCount(res.data.cart.length);
@@ -28,6 +32,7 @@ const addToCart = async () => {
     console.error(err);
   }
 };
+
 
 
 // Handle option change
@@ -92,17 +97,19 @@ const handleChange = (key, value) => {
           <h2>₹{product.price}</h2>
 
           <p className="stock">
-            {product.availability === 0
+            {availableStock === 0
               ? "Out of Stock"
-              : `In Stock (${product.availability})`}
+              : `In Stock (${availableStock})`}
           </p>
 
-          <button 
-            disabled={product.availability == 0}
+
+          <button
+            disabled={availableStock === 0}
             onClick={addToCart}
           >
-            {product.availability == 0 ? "Out of Stock" : "Add to Cart"}
+            {availableStock === 0 ? "Out of Stock" : "Add to Cart"}
           </button>
+
         </div>
       </div>
     </div>

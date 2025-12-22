@@ -13,6 +13,9 @@ export default function Home({
   const [products, setProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const user = JSON.parse(localStorage.getItem("user"));
+  const [quantities, setQuantities] = useState({});
+  const [likedMap, setLikedMap] = useState({});
+
 
   const [priceRange, setPriceRange] = useState({
     min: 0,
@@ -90,39 +93,53 @@ export default function Home({
   };
 
   //  ADD TO CART
-  const addToCart = async (productId) => {
-    try {
-      await api.post("/api/cart/add", {
-        user_id: user.id,
-        product_id: productId
-      });
+const addToCart = async (productId, quantity) => {
+  try {
+    const res = await api.post("/api/cart/add", {
+      user_id: user.id,
+      product_id: productId,
+      quantity
+    });
 
-      const res = await api.get(`/api/cart/${user.id}`);
-      setCartCount(res.data.cart.length);
-      toast.success("Added to cart!");
-    } catch (err) {
-      console.error(err);
+    // Backend validation failed
+    if (!res.data.success) {
+      toast.error(res.data.message);
+      return;
     }
-  };
+
+    // Success → refresh cart count
+    const cartRes = await api.get(`/api/cart/${user.id}`);
+    setCartCount(cartRes.data.cart.length);
+
+    toast.success(res.data.message || "Added to cart!");
+  } catch (err) {
+    console.error(err);
+    toast.error("Something went wrong. Please try again.");
+  }
+};
 
     //ADD TO WISHLIST
-  const addToWishlist = async (productId) => {
-    try {
-      const res = await api.post("/api/wishlist/add", {
-        user_id: user.id,
-        product_id: productId
-      });
+const addToWishlist = async (productId) => {
+  try {
+    const res = await api.post("/api/wishlist/add", {
+      user_id: user.id,
+      product_id: productId
+    });
 
-      if (!res.data.success && res.data.message === "Item already in wishlist") {
-        toast.warning("Item already in wishlist!");
-        return;
-      }
-
-      toast.success("Added to wishlist!");
-    } catch (err) {
-      console.error(err);
+    if (!res.data.success && res.data.message === "Item already in wishlist") {
+      setLikedMap(prev => ({ ...prev, [productId]: true }));
+      toast.info("Already in the Wishlist");
+      return;
     }
-  };
+
+    setLikedMap(prev => ({ ...prev, [productId]: true }));
+    toast.success("Added To Wishlist!");
+  } catch (err) {
+    console.error(err);
+    toast.error("Something went wrong");
+  }
+};
+
 
   useEffect(() => {
     fetchProducts();
@@ -248,7 +265,7 @@ export default function Home({
                   }`}
                 >
                   {p.availability === 0
-                    ? "Out of Stock"
+                    ?  `In Stock (${p.availability})`
                     : p.availability < 5
                     ? `Only (${p.availability}) items left`
                     : `In Stock (${p.availability})`}
@@ -259,29 +276,84 @@ export default function Home({
                 <p>
                   <b>₹{p.price}</b>
                 </p>
-
-                <div className="product-actions">
+              <div className="product-actions">
+               {p.availability <= 0 ? '': (
+                  <>
+                {/* Quantity Selector */}
+                <div
+                  className="qty-box"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      addToCart(p.id);
-                    }}
-                    disabled={p.availability === 0}
-                    className={p.availability === 0 ? "btn-disable" : ""}
+                    disabled={(quantities[p.id] || 1) <= 1}
+                    onClick={() =>
+                      setQuantities(prev => ({
+                        ...prev,
+                        [p.id]: Math.max(1, (prev[p.id] || 1) - 1)
+                      }))
+                    }
                   >
-                    {p.availability === 0
-                      ? "Out of Stock"
-                      : "Add to Cart"}
+                    −
                   </button>
 
+                  <span>{quantities[p.id] || 1}</span>
+
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      addToWishlist(p.id);
-                    }}
+                    disabled={(quantities[p.id] || 1) >= p.availability}
+                    onClick={() =>
+                      setQuantities(prev => ({
+                        ...prev,
+                        [p.id]: Math.min(
+                          p.availability,
+                          (prev[p.id] || 1) + 1
+                        )
+                      }))
+                    }
                   >
-                    Wishlist
+
+                    +
                   </button>
+                  
+                </div>
+                </>
+                )}
+
+                {/* Add to Cart */}
+                <button
+                  disabled={
+                    p.availability === 0 ||
+                    (quantities[p.id] || 1) > p.availability
+                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    addToCart(p.id, quantities[p.id] || 1);
+                  }}
+                  className={
+                    p.availability === 0 ||
+                    (quantities[p.id] || 1) > p.availability
+                      ? "btn-disable"
+                      : ""
+                  }
+                >
+                  {p.availability === 0
+                    ? "Out of Stock"
+                    : "Add to Cart"}
+                </button>
+
+                {/* Wishlist */}
+                <div
+                  className="like-wrapper"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    className={`like-btn ${likedMap[p.id] ? "liked" : ""}`}
+                    onClick={() => addToWishlist(p.id)}
+                  >
+                    {likedMap[p.id] ? "❤️" : "🤍"}
+                  </button>
+                </div>
+
+
                 </div>
               </div>
             ))}

@@ -429,43 +429,80 @@ app.get("/api/products/:id", async (req, res) => {
 // ---------------- CART API ----------------
 
 // Add to Cart (increments qty automatically)
-// ---------------- CART: ADD ITEM (NO DUPLICATES) ----------------
 app.post("/api/cart/add", async (req, res) => {
-  const { user_id, product_id } = req.body;
+  const { user_id, product_id, quantity } = req.body;
+
+  // Safety fallback
+  const qty = Number(quantity) || 1;
 
   try {
-    // Check if item already in cart
-    const [rows] = await dbPromise.query(
+    /* 1.Get product stock */
+    const [productRows] = await dbPromise.query(
+      "SELECT availability FROM products WHERE id = ?",
+      [product_id]
+    );
+
+    if (productRows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found"
+      });
+    }
+
+    const stock = productRows[0].availability;
+
+    if (stock <= 0) {
+      return res.json({
+        success: false,
+        message: "Product out of stock"
+      });
+    }
+
+    /* 2.Check if item already in cart */
+    const [cartRows] = await dbPromise.query(
       "SELECT id, quantity FROM cart WHERE user_id = ? AND product_id = ?",
       [user_id, product_id]
     );
 
-    if (rows.length > 0) {
-      // If exists → increase quantity
+    // 3.If item exists → validate total quantity
+    if (cartRows.length > 0) {
+      const existingQty = cartRows[0].quantity;
+      const newQty = existingQty + qty;
+
+      if (newQty > stock) {
+        return res.json({
+          success: false,
+          message: `Only ${stock - existingQty} item(s) left in stock and cart quantity exceded`
+        });
+      }
+
       await dbPromise.query(
-        "UPDATE cart SET quantity = quantity + 1 WHERE id = ?",
-        [rows[0].id]
+        "UPDATE cart SET quantity = ? WHERE id = ?",
+        [newQty, cartRows[0].id]
       );
 
       return res.json({
         success: true,
-        message: "Quantity increased"
+        message: "Cart quantity updated"
       });
     }
 
-    // If not exists → insert new row
     await dbPromise.query(
-      "INSERT INTO cart (user_id, product_id, quantity) VALUES (?, ?, 1)",
-      [user_id, product_id]
+      "INSERT INTO cart (user_id, product_id, quantity) VALUES (?, ?, ?)",
+      [user_id, product_id, qty]
     );
 
-    res.json({ success: true, message: "Added to cart" });
+    res.json({
+      success: true,
+      message: "Added to cart"
+    });
 
   } catch (err) {
     console.error("Add to cart error:", err);
     res.status(500).json({ success: false });
   }
 });
+
 
 // ---------------- CART: UPDATE QUANTITY ----------------
 app.put("/api/cart/update", async (req, res) => {

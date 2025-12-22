@@ -1,3 +1,7 @@
+/* =========================
+   HOME LAYOUT
+========================= */
+
 .home-container {
   padding: 20px;
   margin-top: 100px;
@@ -9,29 +13,16 @@
   color: white;
 }
 
-.stockupdate {
-  font-weight: 600;
-  font-size: 14px;
-  text-align: center;
-}
-
-/* RED – Out of Stock */
-.out-stock,.low-stock {
-  color: #d32f2f;
-}
-
-/* GREEN – In Stock (>=5) */
-.in-stock {
-  color: #2e7d32;
-}
-
-
 .no-products {
   text-align: center;
   margin-top: 40px;
   font-size: 20px;
   color: #cccbcb;
 }
+
+/* =========================
+   PRODUCT GRID & CARD
+========================= */
 
 .product-grid {
   display: grid;
@@ -41,15 +32,16 @@
 
 .product-card {
   border: 1px solid #ccc;
+  position: relative;
   padding: 10px;
   border-radius: 10px;
-  transition: transform 0.2s ease-in-out;
   background: #d6d4d4;
+  transition: transform 0.2s ease-in-out;
 }
 
 .product-card:hover {
   transform: scale(1.03);
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .product-image {
@@ -59,18 +51,40 @@
   border-radius: 10px;
 }
 
-/*Cart and Wishlist Buttons inside home*/
+/* =========================
+   STOCK STATUS
+========================= */
+
+.stockupdate {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+
+.out-stock,
+.low-stock {
+  color: #d32f2f;
+}
+
+.in-stock {
+  color: #2e7d32;
+}
+
+/* =========================
+   PRODUCT ACTIONS
+========================= */
 
 .product-actions {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   margin-top: 10px;
 }
 
-.product-actions button {
-  margin: 4px;
-  width: 100%;
-  padding: 8px;
+/* Add to cart button */
+.product-actions > button {
+  flex: 1;
+  padding: 10px;
   border: 1px solid #2874f0;
   color: #2874f0;
   background: white;
@@ -79,13 +93,14 @@
   cursor: pointer;
 }
 
-.product-actions button:hover {
-  opacity: 0.5;
+.product-actions > button:hover {
+  opacity: 0.7;
 }
 
+/* Disabled / Out of stock button */
 button.btn-disable {
-  background:transparent !important;
-  color: rgb(255, 0, 0) !important;
+  background: transparent !important;
+  color: red !important;
   border: none !important;
   cursor: not-allowed;
 }
@@ -94,7 +109,68 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* SAFE SIDEBAR FILTER  */
+/* =========================
+   QUANTITY SELECTOR (- 1 +)
+========================= */
+
+.qty-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #2874f0;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.qty-box button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  color: #2874f0;
+  cursor: pointer;
+}
+
+.qty-box button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qty-box span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* =========================
+   LIKE (WISHLIST) BUTTON
+========================= */
+
+.like-wrapper {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.like-btn {
+  border: none !important;
+  background: rgba(0, 0, 0, 0.8) !important;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 10px !important;
+  padding: 3px !important;
+}
+
+.like-btn.liked {
+  color: red;
+}
+
+/* =========================
+   SIDEBAR FILTER
+========================= */
 
 .home-wrapper {
   display: flex;
@@ -111,7 +187,7 @@ button:disabled {
 }
 
 .home-sidebar h4 {
- margin:0 30px 30px 30px;
+  margin: 0 30px 30px 30px;
   text-align: center;
 }
 
@@ -127,7 +203,13 @@ button:disabled {
   margin-bottom: 20px;
 }
 
-select{
+.home-sidebar select {
+  width: 100%;
+  padding: 6px;
+  margin-bottom: 10px;
+}
+
+select {
   margin: 10px auto;
 }
 
@@ -141,6 +223,8 @@ select{
   border: none;
   cursor: pointer;
 }
+
+/*PRICE RANGE */
 
 .home-content {
   flex: 1;
@@ -158,10 +242,4 @@ select{
 .price-range input[type="range"] {
   width: 100%;
   margin: 4px 0;
-}
-
-.home-sidebar select {
-  width: 100%;
-  padding: 6px;
-  margin-bottom: 10px;
 }
