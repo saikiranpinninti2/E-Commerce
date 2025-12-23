@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
 import api from "../../api";
 import "./Home.css";
 
@@ -16,14 +18,13 @@ export default function Home({
   const [quantities, setQuantities] = useState({});
   const [likedMap, setLikedMap] = useState({});
 
-
-  const [priceRange, setPriceRange] = useState({
-    min: 0,
-    max: 0
-  });
-
+  const [priceRange, setPriceRange] = useState({ min: 0, max: 0 });
   const [inStock, setInStock] = useState(false);
   const [sortPrice, setSortPrice] = useState("");
+
+  const prices = allProducts.map(p => Number(p.price));
+  const MIN_PRICE = prices.length ? Math.min(...prices) : 0;
+  const MAX_PRICE = prices.length ? Math.max(...prices) : 0;
 
   const fetchProducts = async () => {
     try {
@@ -32,10 +33,11 @@ export default function Home({
         setAllProducts(res.data.products);
 
         const prices = res.data.products.map(p => Number(p.price));
-        const minPrice = Math.min(...prices);
-        const maxPrice = Math.max(...prices);
+        setPriceRange({
+          min: Math.min(...prices),
+          max: Math.max(...prices)
+        });
 
-        setPriceRange({ min: minPrice, max: maxPrice });
         applyFilters(res.data.products);
       }
     } catch (err) {
@@ -50,8 +52,7 @@ export default function Home({
       filtered = filtered.filter(
         p =>
           p.parent_category &&
-          p.parent_category.toLowerCase() ===
-            selectedParentCategory.toLowerCase()
+          p.parent_category.toLowerCase() === selectedParentCategory.toLowerCase()
       );
     }
 
@@ -68,79 +69,65 @@ export default function Home({
       filtered = filtered.filter(
         p =>
           p.name.toLowerCase().includes(s) ||
-          p.category.toLowerCase().includes(s) || 
+          p.category.toLowerCase().includes(s) ||
           (p.description && p.description.toLowerCase().includes(s))
       );
     }
 
     filtered = filtered.filter(
-      p =>
-        Number(p.price) >= priceRange.min &&
-        Number(p.price) <= priceRange.max
+      p => Number(p.price) >= priceRange.min && Number(p.price) <= priceRange.max
     );
 
-    if (inStock) {
-      filtered = filtered.filter(p => p.availability > 0);
-    }
+    if (inStock) filtered = filtered.filter(p => p.availability > 0);
 
-    if (sortPrice === "low-high") {
-      filtered.sort((a, b) => a.price - b.price);
-    }
-    if (sortPrice === "high-low") {
-      filtered.sort((a, b) => b.price - a.price);
-    }
+    if (sortPrice === "low-high") filtered.sort((a, b) => a.price - b.price);
+    if (sortPrice === "high-low") filtered.sort((a, b) => b.price - a.price);
 
     setProducts(filtered);
   };
 
-//  ADD TO CART
-const addToCart = async (productId, quantity) => {
-  try {
-    const res = await api.post("/api/cart/add", {
-      user_id: user.id,
-      product_id: productId,
-      quantity
-    });
+  // ADD TO CART
+  const addToCart = async (productId, quantity) => {
+    try {
+      const res = await api.post("/api/cart/add", {
+        user_id: user.id,
+        product_id: productId,
+        quantity
+      });
 
-    // Backend validation failed
-    if (!res.data.success) {
-      toast.error(res.data.message);
-      return;
+      if (!res.data.success) {
+        toast.error(res.data.message);
+        return;
+      }
+
+      const cartRes = await api.get(`/api/cart/${user.id}`);
+      setCartCount(cartRes.data.cart.length);
+      toast.success("Added to cart!");
+    } catch {
+      toast.error("Something went wrong");
     }
+  };
 
-    // Success → refresh cart count
-    const cartRes = await api.get(`/api/cart/${user.id}`);
-    setCartCount(cartRes.data.cart.length);
+  // ADD TO WISHLIST
+  const addToWishlist = async (productId) => {
+    try {
+      const res = await api.post("/api/wishlist/add", {
+        user_id: user.id,
+        product_id: productId
+      });
 
-    toast.success(res.data.message || "Added to cart!");
-  } catch (err) {
-    console.error(err);
-    toast.error("Something went wrong. Please try again.");
-  }
-};
+      if (!res.data.success && res.data.message === "Item already in wishlist") {
+        setLikedMap(prev => ({ ...prev, [productId]: true }));
+        toast.info("Already in wishlist");
+        return;
+      }
 
-//ADD TO WISHLIST
-const addToWishlist = async (productId) => {
-  try {
-    const res = await api.post("/api/wishlist/add", {
-      user_id: user.id,
-      product_id: productId
-    });
-
-    if (!res.data.success && res.data.message === "Item already in wishlist") {
       setLikedMap(prev => ({ ...prev, [productId]: true }));
-      toast.info("Already in the Wishlist");
-      return;
+      toast.success("Added to wishlist");
+    } catch {
+      toast.error("Something went wrong");
     }
-
-    setLikedMap(prev => ({ ...prev, [productId]: true }));
-    toast.success("Added To Wishlist!");
-  } catch (err) {
-    console.error(err);
-    toast.error("Something went wrong");
-  }
-};
-
+  };
 
   useEffect(() => {
     fetchProducts();
@@ -157,7 +144,7 @@ const addToWishlist = async (productId) => {
     sortPrice
   ]);
 
-  return (
+  return  (
     <div className="home-container">
       <div className="home-wrapper">
 
@@ -167,38 +154,21 @@ const addToWishlist = async (productId) => {
 
           {/* PRICE RANGE */}
           <div className="price-range">
-            <div className="range-values">
-            <label>Price Range : </label>
-              ₹{priceRange.min} – ₹{priceRange.max}
-            </div><br/>
-            Min Price:
-            <input
-              type="range"
-              min={Math.min(...allProducts.map(p => Number(p.price)), 0)}
-              max={Math.max(...allProducts.map(p => Number(p.price)), 0)}
-              value={priceRange.min}
-              onChange={(e) =>
-                setPriceRange(prev => ({
-                  ...prev,
-                  min: Math.min(Number(e.target.value), prev.max)
-                }))
-              }
-            />
-           Max Price:
-            <input
-              type="range"
-              min={Math.min(...allProducts.map(p => Number(p.price)), 0)}
-              max={Math.max(...allProducts.map(p => Number(p.price)), 0)}
-              value={priceRange.max}
-              onChange={(e) =>
-                setPriceRange(prev => ({
-                  ...prev,
-                  max: Math.max(Number(e.target.value), prev.min)
-                }))
-              }
+            <lable>Price : </lable>
+            <div className="price-label">
+              <span>₹{priceRange.min}</span>
+              <span>₹{priceRange.max}</span>
+            </div>
+
+            <Slider
+              range
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              value={[priceRange.min, priceRange.max]}
+              onChange={([min, max]) => setPriceRange({ min, max })}
+              allowCross={false}
             />
           </div>
-
           <label className="stock-filter">
             <input
               type="checkbox"

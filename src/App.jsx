@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -16,7 +17,7 @@ import OrdersList from "./components/Pages/OrderList";
 import Address from "./components/Pages/Address";
 import AddressForm from "./components/Pages/AddressForm";
 import Profile from "./components/Pages/Profile";
-import ChangePassword from "./components/Pages/ChangePassword"
+import ChangePassword from "./components/Pages/ChangePassword";
 
 import AdminManageUsers from "./components/AdminManageUsers";
 import AdminOrdersView from "./components/AdminOrdersView";
@@ -26,42 +27,110 @@ import AddProduct from "./components/Pages/AddProduct";
 import DeliveryHome from "./components/Pages/DeliveryHome";
 import DeliveryDashboard from "./components/Pages/DeliveryDashboard";
 
-export default function App() {
-  const storedUser = JSON.parse(localStorage.getItem("user"));
-  const username = storedUser?.username ;
-  const role = storedUser?.role || localStorage.getItem("role");
+/* ROUTE MAPS */
+
+const PAGE_TO_ROUTE = {
+  login: "/login",
+  signup: "/signup",
+  home: "/user",
+  cart: "/cart",
+  productDetails: "/product",
+  wishlist: "/wishlist",
+  checkout: "/checkout",
+  orders: "/orders",
+  address: "/address",
+  addressForm: "/address-form",
+  profile: "/profile",
+  changePassword: "/change-password",
+
+  adminHome: "/admin",
+  adminOrdersView: "/admin/orders",
+  adminManageUsers: "/admin/users",
+  addProduct: "/admin/add-product",
+
+  deliveryHome: "/delivery",
+  delivery: "/delivery/dashboard",
+};
+
+const ROUTE_TO_PAGE = {
+  "/login": "login",
+  "/signup": "signup",
+  "/user": "home",
+  "/cart": "cart",
+  "/product": "productDetails",
+  "/wishlist": "wishlist",
+  "/checkout": "checkout",
   
+  "/orders": "orders",
+  "/address": "address",
+  "/address-form": "addressForm",
+  "/profile": "profile",
+  "/change-password": "changePassword",
+
+  "/admin": "adminHome",
+  "/admin/orders": "adminOrdersView",
+  "/admin/users": "adminManageUsers",
+  "/admin/add-product": "addProduct",
+
+  "/delivery": "deliveryHome",
+  "/delivery/dashboard": "delivery",
+};
+
+export default function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [isLoggedIn, setIsLoggedIn] = useState(
     localStorage.getItem("isLoggedIn") === "true"
   );
 
+  const user = JSON.parse(localStorage.getItem("user"));
+  const role = user?.role;
+  const username = user?.username;
+
   const [page, setPage] = useState(
     localStorage.getItem("currentPage") || "login"
   );
-
   const [pageProps, setPageProps] = useState({});
   const [filterData, setFilterData] = useState({});
   const [cartCount, setCartCount] = useState(0);
 
-  /* AUTO REDIRECT ON ROLE CHANGE / REFRESH */
+  /* PAGE → URL  */
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    if (role === "user") {
-      handleNavigate("home");
+    let path =
+      page === "orderSummary" && pageProps?.orderId
+        ? `/order/${pageProps.orderId}`
+        : PAGE_TO_ROUTE[page];
+
+    if (path && location.pathname !== path) {
+      navigate(path);
+    }
+  }, [page, pageProps, isLoggedIn]);
+
+  /* URL → PAGE*/
+  useEffect(() => {
+    if (!isLoggedIn) {
+      if (location.pathname !== "/login") {
+        navigate("/login", { replace: true });
+      }
+      return;
     }
 
-    if (role === "delivery") {
-      handleNavigate("deliveryHome");
+    if (location.pathname.startsWith("/order/")) {
+      setPage("orderSummary");
+      setPageProps({ orderId: location.pathname.split("/")[2] });
+      return;
     }
 
-    if (role === "admin") {
-      handleNavigate("adminHome");
+    const mappedPage = ROUTE_TO_PAGE[location.pathname];
+    if (mappedPage && mappedPage !== page) {
+      setPage(mappedPage);
     }
-  }, [role, isLoggedIn]);
+  }, [location.pathname, isLoggedIn]);
 
-  /*NAVIGATION */
+  /* NAVIGATION  */
   const handleNavigate = (pageName, data = {}) => {
     setPage(pageName);
     setPageProps(data);
@@ -74,16 +143,27 @@ export default function App() {
     localStorage.setItem("isLoggedIn", "true");
     setIsLoggedIn(true);
 
-    if (role === "admin") handleNavigate("adminHome");
-    else if (role === "delivery") handleNavigate("deliveryHome");
-    else handleNavigate("home");
+    const loggedUser = JSON.parse(localStorage.getItem("user"));
+    const userRole = loggedUser?.role;
+
+    if (userRole === "admin") {
+      handleNavigate("adminHome");
+      navigate("/admin");
+    } else if (userRole === "delivery") {
+      handleNavigate("deliveryHome");
+      navigate("/delivery");
+    } else {
+      handleNavigate("home");
+      navigate("/user");
+    }
   };
 
-  /* LOGOUT */
+  /*LOGOUT*/
   const handleLogout = () => {
     localStorage.clear();
     setIsLoggedIn(false);
     setPage("login");
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -97,63 +177,112 @@ export default function App() {
         cartCount={cartCount}
       />
 
-      {/* AUTH */}
-      {!isLoggedIn && page === "login" && (
-        <Login onLogin={handleLogin} onNavigate={handleNavigate} />
-      )}
-
-      {!isLoggedIn && page === "signup" && (
-        <Signup onNavigate={handleNavigate} />
-      )}
-
-      {/* USER */}
-      {page === "home" && role === "user" && (
-        <Home
-          selectedParentCategory={filterData.parentCategory}
-          selectedSubCategory={filterData.subCategory}
-          searchText={filterData.search}
-          setCartCount={setCartCount}
-          onNavigate={handleNavigate}
+      <Routes>
+        {/* REAL ROUTE */}
+        <Route
+          path="/cart"
+          element={
+            <Cart onNavigate={handleNavigate} setCartCount={setCartCount} />
+          }
         />
-      )}
-      {page === "productDetails" && pageProps.product && (
-  <ProductDetails
-    product={pageProps.product}
-    onNavigate={handleNavigate}
-    setCartCount={setCartCount}
-  />
-)}
-  
-      {page === "cart" && <Cart onNavigate={handleNavigate} setCartCount={setCartCount} />}
-      {page === "wishlist" && <Wishlist onNavigate={handleNavigate} setCartCount={setCartCount} />}
-      {page === "checkout" && <Checkout onNavigate={handleNavigate} setCartCount={setCartCount} />}
-      {page === "orderSummary" && <OrderSummary pageParams={pageProps} />}
-      {page === "orders" && <OrdersList onNavigate={handleNavigate} />}
-      {page === "address" && <Address onNavigate={handleNavigate} />}
-      {page === "addressForm" && <AddressForm onNavigate={handleNavigate} pageProps={pageProps} />}
-      {page === "profile" && <Profile />}
-      {page === "changePassword" && <ChangePassword />}
 
+        {/* LEGACY FLOW */}
+        <Route
+          path="*"
+          element={
+            <>
+              {!isLoggedIn && page === "login" && (
+                <Login onLogin={handleLogin} onNavigate={handleNavigate} />
+              )}
 
-      {/* DELIVERY */}
-      {page === "deliveryHome" && role === "delivery" && (
-        <DeliveryHome onNavigate={handleNavigate} />
-      )}
+              {!isLoggedIn && page === "signup" && (
+                <Signup onNavigate={handleNavigate} />
+              )}
 
-     {page === "delivery" && role === "delivery" && (
-        <DeliveryDashboard pageProps={pageProps} onNavigate={handleNavigate} />
-      )}
+              {page === "home" && role === "user" && (
+                <Home
+                  selectedParentCategory={filterData.parentCategory}
+                  selectedSubCategory={filterData.subCategory}
+                  searchText={filterData.search}
+                  setCartCount={setCartCount}
+                  onNavigate={handleNavigate}
+                />
+              )}
 
+              {page === "productDetails" && pageProps.product && (
+                <ProductDetails
+                  product={pageProps.product}
+                  onNavigate={handleNavigate}
+                  setCartCount={setCartCount}
+                />
+              )}
 
-      {/* ADMIN */}
-      {page === "adminManageUsers" && role === "admin" && <AdminManageUsers />}
-      {page === "adminOrdersView" && role === "admin" && <AdminOrdersView />}
-      {page === "addProduct" && role === "admin" && <AddProduct 
-          onNavigate={handleNavigate} 
-          product={pageProps}
-       />}
-      {page === "adminHome" && role === "admin" && <AdminHome  onNavigate={handleNavigate} />}
+              {page === "wishlist" && (
+                <Wishlist
+                  onNavigate={handleNavigate}
+                  setCartCount={setCartCount}
+                />
+              )}
 
+              {page === "checkout" && (
+                <Checkout
+                  onNavigate={handleNavigate}
+                  setCartCount={setCartCount}
+                />
+              )}
+
+              {page === "orders" && (
+                <OrdersList onNavigate={handleNavigate} />
+              )}
+
+              {page === "orderSummary" && (
+                <OrderSummary pageParams={pageProps} />
+              )}
+
+              {page === "address" && (
+                <Address onNavigate={handleNavigate} />
+              )}
+
+              {page === "addressForm" && (
+                <AddressForm
+                  onNavigate={handleNavigate}
+                  pageProps={pageProps}
+                />
+              )}
+
+              {page === "profile" && <Profile />}
+              {page === "changePassword" && <ChangePassword />}
+
+              {page === "deliveryHome" && role === "delivery" && (
+                <DeliveryHome onNavigate={handleNavigate} />
+              )}
+
+              {page === "delivery" && role === "delivery" && (
+                <DeliveryDashboard
+                  pageProps={pageProps}
+                  onNavigate={handleNavigate}
+                />
+              )}
+
+              {page === "adminHome" && role === "admin" && (
+                <AdminHome onNavigate={handleNavigate} />
+              )}
+
+              {page === "adminOrdersView" && role === "admin" && (
+                <AdminOrdersView />
+              )}
+
+              {page === "adminManageUsers" && role === "admin" && (
+                <AdminManageUsers />
+              )}
+
+              {page === "addProduct" && role === "admin" && (
+                <AddProduct onNavigate={handleNavigate} product={pageProps} />
+              )}
+            </>
+          }
+        />
+      </Routes>
 
       <ToastContainer position="bottom-right" autoClose={3000} />
     </>
