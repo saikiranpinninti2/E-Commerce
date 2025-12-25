@@ -1,9 +1,19 @@
 // buykart.js (replace / merge with your existing file)
+
+require("dotenv").config();
+
+console.log("ENV CHECK");
+console.log("EMAIL_USER =", process.env.EMAIL_USER);
+console.log("EMAIL_PASS =", process.env.EMAIL_PASS ? "LOADED" : "MISSING");
+
+
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
 const mysql = require("mysql2");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const nodemailer = require("nodemailer");
 
 const app = express();
 app.use(cors());
@@ -115,6 +125,84 @@ app.get("/api/user/:id", async (req, res) => {
     res.status(500).json({ success: false });
   }
 });
+
+
+// -------- FORGOT PASSWORD --------
+app.post("/api/forgot-password", async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const [[user]] = await dbPromise.query(
+      "SELECT id, email FROM users WHERE email = ?",
+      [email]
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "Email not registered" });
+    }
+
+    // Create reset token (valid 15 mins)
+    const token = jwt.sign(
+      { userId: user.id },
+      process.env.JWT_SECRET || "your_secret_key",
+      { expiresIn: "15m" }
+    );
+
+    const resetLink = `http://localhost:3000/reset-password/${token}`;
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: "Reset Your Password",
+      html: `
+        <p>You requested a password reset.</p>
+        <a href="${resetLink}">Click here to reset password</a>
+        <p>This link expires in 15 minutes.</p>
+      `,
+    });
+
+    res.json({ message: "Reset link sent to your email" });
+
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// -------- RESET PASSWORD --------
+app.post("/api/reset-password/:token", async (req, res) => {
+  const { password } = req.body;
+  const { token } = req.params;
+
+  try {
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET || "your_secret_key"
+    );
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await dbPromise.query(
+      "UPDATE users SET password = ? WHERE id = ?",
+      [hashedPassword, decoded.userId]
+    );
+
+    res.json({ message: "Password reset successful" });
+
+  } catch (err) {
+    console.error("Reset password error:", err);
+    res.status(400).json({ message: "Invalid or expired token" });
+  }
+});
+
 
 // -------- CHANGE PASSWORD --------
 app.put("/api/change-password", async (req, res) => {

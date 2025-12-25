@@ -6,6 +6,8 @@ import "react-toastify/dist/ReactToastify.css";
 import Navbar from "./components/Navbar";
 import Login from "./components/Auth/Login";
 import Signup from "./components/Auth/Signup";
+import ForgotPassword from "./components/Auth/ForgotPassword";
+import ResetPassword from "./components/Auth/ResetPassword";
 
 import Home from "./components/Pages/Home";
 import ProductDetails from "./components/Pages/ProductDetails";
@@ -32,6 +34,7 @@ import DeliveryDashboard from "./components/Pages/DeliveryDashboard";
 const PAGE_TO_ROUTE = {
   login: "/login",
   signup: "/signup",
+  forgotPassword: "/forgot-password",
   home: "/user",
   cart: "/cart",
   productDetails: "/product",
@@ -111,12 +114,20 @@ export default function App() {
 
   /* URL → PAGE*/
   useEffect(() => {
-    if (!isLoggedIn) {
-      if (location.pathname !== "/login") {
-        navigate("/login", { replace: true });
-      }
+    
+      if (!isLoggedIn) {
+    // Allow public auth routes
+    if (
+      location.pathname === "/login" ||
+      location.pathname === "/signup" ||
+      location.pathname === "/forgot-password" ||
+      location.pathname.startsWith("/reset-password")
+    ) {
       return;
     }
+     navigate("/login", { replace: true });
+    return;
+  }
 
     if (location.pathname.startsWith("/order/")) {
       setPage("orderSummary");
@@ -198,6 +209,11 @@ export default function App() {
               {!isLoggedIn && page === "signup" && (
                 <Signup onNavigate={handleNavigate} />
               )}
+
+              {!isLoggedIn && page === "forgotPassword" && (
+  <ForgotPassword />
+)}
+
 
               {page === "home" && role === "user" && (
                 <Home
@@ -282,6 +298,9 @@ export default function App() {
             </>
           }
         />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
+
       </Routes>
 
       <ToastContainer position="bottom-right" autoClose={3000} />
