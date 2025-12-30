@@ -1,11 +1,6 @@
-// buykart.js (replace / merge with your existing file)
+// buykart.js 
 
 require("dotenv").config();
-
-console.log("ENV CHECK");
-console.log("EMAIL_USER =", process.env.EMAIL_USER);
-console.log("EMAIL_PASS =", process.env.EMAIL_PASS ? "LOADED" : "MISSING");
-
 
 const express = require("express");
 const cors = require("cors");

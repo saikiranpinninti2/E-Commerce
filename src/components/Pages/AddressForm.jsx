@@ -32,6 +32,37 @@ export default function AddressForm({ onNavigate, pageProps }) {
     setForm({ ...form, [e.target.name]: e.target.value });
 
   const save = async () => {
+  
+    //Frontend validation
+  if (!form.name.trim()) {
+    toast.warning("Please enter your full name");
+    return;
+  }
+
+  if (!form.phone.trim()) {
+    toast.warning("Please enter your phone number");
+    return;
+  }
+
+  if (form.phone.length !== 10) {
+    toast.warning("Phone number must be 10 digits");
+    return;
+  }
+
+  if (!form.address_line.trim()) {
+    toast.warning("Please enter your address");
+    return;
+  }
+
+  if (!form.pincode.trim()) {
+    toast.warning("Please enter your pincode");
+    return;
+  }
+
+  if (form.pincode.length !== 6) {
+    toast.warning("Pincode must be 6 digits");
+    return;
+  }
     try {
       if (editAddress) {
         //  UPDATE ADDRESS
