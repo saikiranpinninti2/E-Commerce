@@ -17,8 +17,7 @@ export default function Address({ onNavigate }) {
   }, []);
 
   const deleteAddress = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this address?")) return;
-
+    
     try {
       const res = await api.delete(`/api/address/delete/${id}`);
 
